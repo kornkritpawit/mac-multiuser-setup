@@ -18,7 +18,7 @@ Mac ไม่มี systemd และ `loginctl enable-linger` ใช้ launchd
 ```bash
 mkdir -p ~/services ~/Library/Logs
 cat > ~/services/web.sh <<'SH'
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
 cd ~/my-app && exec ./start --host 127.0.0.1 --port 8080
 SH
 ```

@@ -1,0 +1,26 @@
+# ผู้ดูแลลงครั้งเดียว ทุกบัญชีใช้ร่วมกัน: brew bundle --file dev-tool/Brewfile
+# ไม่ใช้ตัวไหน ใส่ # หน้าบรรทัดนั้นก่อนรัน
+
+# AI coding CLI
+cask "claude-code"
+cask "antigravity-cli"
+
+# Git hosting
+brew "gh"
+brew "glab"
+
+# JavaScript / TypeScript
+brew "node"
+brew "pnpm"
+brew "bun"
+brew "fallow"
+
+# ภาษาอื่น
+brew "uv"           # Python ลงแยกใน home ของแต่ละคน
+brew "rustup"       # toolchain ลงแยกใน home ของแต่ละคน
+brew "go"
+brew "dotnet@10"    # LTS
+
+# Android (SDK ลงแยกใน home ของแต่ละคน)
+brew "openjdk@21"
+cask "android-cli"

@@ -1,169 +1,85 @@
 # เครื่องมือสำหรับนักพัฒนาบน Mac
 
-ข้อ 1 ผู้ดูแลทำครั้งเดียวต่อเครื่อง ที่เหลือผู้ใช้แต่ละคนรันในบัญชีของตัวเอง **ไม่ต้องใช้ sudo และไม่ต้องมี Homebrew** ทุกอย่างลงใน home จึงไม่ชนกับเวอร์ชันของคนอื่น เลือกเฉพาะตัวที่ใช้ได้ แต่ต้องทำข้อ 2 ก่อนเสมอ
+ผู้ดูแลคนเดียวลงเครื่องมือด้วย [Homebrew](https://brew.sh) ทุกบัญชีใช้ร่วมกันได้แต่แก้ไม่ได้ ส่วนของที่แต่ละคนควรมีเวอร์ชันของตัวเองจะอยู่ใน home
 
-| เครื่องมือ | ลงที่ | ใช้พื้นที่ราว |
+| | ผู้ดูแลลงผ่าน brew (ใช้ร่วมกัน) | แต่ละคนลงเองใน home |
 |---|---|---|
-| Claude Code, Antigravity CLI | `~/.local/bin` | |
-| nvm + Node.js | `~/.nvm` | 370 MB |
-| uv + Python | `~/.local/bin`, `~/.local/share/uv` | 100 MB |
-| .NET SDK | `~/.dotnet` | 650 MB |
-| Rust | `~/.cargo`, `~/.rustup` | 480 MB |
-| gh, glab | `~/.local/bin` | |
-| JDK + Android SDK | `~/.local/jdk`, `~/Library/Android/sdk` | |
-| Go | `~/.local/go` | 270 MB |
-| Bun | `~/.bun` | 130 MB |
+| AI CLI | `claude`, `agy` | login |
+| JavaScript | `node`, `pnpm`, `bun`, `fallow` | `npm install -g` → `~/.local` |
+| Python | `uv` | Python → `~/.local/share/uv` |
+| Rust | `rustup` | toolchain → `~/.rustup` |
+| .NET, Go | `dotnet` 10 LTS, `go` | tools → `~/.dotnet/tools`, `~/go` |
+| Android | JDK 21, `android` | SDK → `~/Library/Android/sdk` |
+| Git hosting | `gh`, `glab` | login |
 
-## 1. Command Line Tools (ผู้ดูแล)
+> **ใครเขียน `/opt/homebrew` ได้ จะแทรกโปรแกรมให้ผู้ดูแลรันได้ จึงเท่ากับ root**
+> อย่าเปลี่ยนเจ้าของ อย่า `chmod` ให้คนอื่นเขียน และอย่าเพิ่มใครเข้ากลุ่ม `admin` เพียงเพื่อให้ลง brew ได้
 
-มี `git`, `make`, `clang` และ `python3` ของระบบ คำสั่งนี้เปิดหน้าต่างให้กดติดตั้ง จึงต้องทำที่หน้าจอเครื่อง
+## 1. ลง Homebrew และเครื่องมือ (ผู้ดูแล)
 
-```text
-xcode-select --install
-```
-
-## 2. เตรียม shell
-
-บัญชีใหม่ยังไม่มี `~/.zshrc` และตัวติดตั้งบางตัว เช่น nvm จะไม่สร้างให้
-
-```bash
-mkdir -p ~/.local/bin && touch ~/.zshrc
-grep -q '^export PATH="$HOME/.local/bin:$PATH"' ~/.zshrc ||
-  echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-## 3. AI coding CLI
+ใช้บัญชี admin **บัญชีเดียว** ลงและอัปเดตตลอดไป รันจากโฟลเดอร์นี้โดยไม่ใส่ `sudo` ตัวติดตั้งจะถามรหัสผ่านเอง และลง Command Line Tools ให้ถ้ายังไม่มี
 
 ```text
-curl -fsSL https://claude.ai/install.sh | bash
-curl -fsSL https://antigravity.google/cli/install.sh | bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-เปิด shell ใหม่ แล้วรัน `claude` หรือ `agy` เพื่อ login ด้วยบัญชีของตัวเอง
-
-## 4. Node.js
+แก้ [`Brewfile`](Brewfile) ให้เหลือเฉพาะตัวที่ใช้ แล้วลงทั้งหมดในครั้งเดียว
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
-export NVM_DIR="$HOME/.nvm"
-. "$NVM_DIR/nvm.sh"
-nvm install --lts
-npm install -g pnpm fallow
+eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+brew bundle --file Brewfile
 ```
 
-- `npm install -g` ลงแยกตามเวอร์ชันของ Node เมื่อเปลี่ยนเวอร์ชันให้ใช้ `nvm install --lts --reinstall-packages-from=current`
-- ห้ามใช้ `sudo npm install -g`
+อัปเดตให้ทุกคนพร้อมกันด้วย `brew update && brew upgrade`
 
-## 5. uv และ Python
+## 2. ตั้ง shell (ผู้ใช้แต่ละคน)
+
+รันจากโฟลเดอร์นี้ [`zprofile`](zprofile) ตั้ง `PATH` และทำให้ `npm install -g` ลงใน home
 
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
+grep -q 'mac-multiuser-setup' ~/.zprofile 2>/dev/null || cat zprofile >> ~/.zprofile
+source ~/.zprofile
+```
+
+## 3. ส่วนที่ลงใน home (ผู้ใช้แต่ละคน)
+
+เลือกเฉพาะที่ใช้ ไม่ต้องใช้ sudo
+
+Python
+
+```bash
 uv python install
 ```
 
-ใช้ Python ผ่าน uv ในแต่ละโปรเจกต์ ไม่ต้องแตะ `/usr/bin/python3` ของระบบ
-
-```text
-uv init my-app && cd my-app
-uv add requests
-uv run main.py
-```
-
-## 6. .NET SDK
+Rust
 
 ```bash
-curl -fsSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel LTS
-grep -q 'DOTNET_ROOT=' ~/.zshrc || cat >> ~/.zshrc <<'RC'
-
-# .NET
-export DOTNET_ROOT="$HOME/.dotnet"
-export PATH="$DOTNET_ROOT:$DOTNET_ROOT/tools:$PATH"
-RC
+rustup set profile minimal
+rustup default stable
+rustup component add clippy rustfmt
 ```
 
-## 7. Rust
+Android เลือก platform ให้ตรงกับ `compileSdk` ของโปรเจกต์ การติดตั้งถือว่ายอมรับ [ข้อตกลงของ Android SDK](https://developer.android.com/studio/terms)
 
 ```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-~/.cargo/bin/rustup component add clippy rustfmt
-```
-
-rustup เพิ่ม `PATH` ไว้ใน `~/.zshenv`
-
-## 8. GitHub CLI และ GitLab CLI
-
-gh บน Mac แจกเป็น `.zip` ไม่ใช่ `.tar.gz` แบบ Linux
-
-```bash
-ARCH=$(uname -m | sed 's/x86_64/amd64/')
-latest() { curl -fsSL -o /dev/null -w '%{url_effective}' "$1" | sed 's|.*/v||'; }
-
-V=$(latest https://github.com/cli/cli/releases/latest)
-T=$(mktemp -d)
-curl -fsSL "https://github.com/cli/cli/releases/download/v$V/gh_${V}_macOS_$ARCH.zip" -o "$T/gh.zip"
-unzip -q "$T/gh.zip" -d "$T"
-install -m 755 "$T/gh_${V}_macOS_$ARCH/bin/gh" ~/.local/bin/gh
-rm -rf "$T"
-
-V=$(latest https://gitlab.com/gitlab-org/cli/-/releases/permalink/latest)
-curl -fsSL "https://gitlab.com/gitlab-org/cli/-/releases/v$V/downloads/glab_${V}_darwin_$ARCH.tar.gz" |
-  tar -xz -C ~/.local bin/glab
-```
-
-แต่ละคน login เองด้วย `gh auth login` และ `glab auth login`
-
-## 9. Android
-
-ลง JDK 21 (Temurin) และ Android CLI ใน home
-
-```bash
-JARCH=$(uname -m | sed 's/arm64/aarch64/;s/x86_64/x64/')
-mkdir -p ~/.local/jdk
-curl -fsSL "https://api.adoptium.net/v3/binary/latest/21/ga/mac/$JARCH/jdk/hotspot/normal/eclipse" |
-  tar -xz -C ~/.local/jdk --strip-components=1
-curl -fsSL "https://dl.google.com/android/cli/latest/darwin_$(uname -m)/install.sh" | bash
-grep -q 'ANDROID_HOME=' ~/.zshrc || cat >> ~/.zshrc <<'RC'
-
-# Android
-export JAVA_HOME="$HOME/.local/jdk/Contents/Home"
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-export PATH="$JAVA_HOME/bin:$PATH:$ANDROID_HOME/platform-tools"
-RC
-export JAVA_HOME="$HOME/.local/jdk/Contents/Home"
 android --no-metrics sdk install platform-tools platforms/android-37.0 build-tools/36.0.0
 ```
 
-- SDK บน Mac อยู่ที่ `~/Library/Android/sdk` ไม่ใช่ `~/Android/Sdk` แบบ Linux
-- เลือก platform ให้ตรงกับ `compileSdk` ของโปรเจกต์
-- การติดตั้ง SDK ถือว่ายอมรับ [ข้อตกลงของ Android SDK](https://developer.android.com/studio/terms)
-
-สร้างและ build โปรเจกต์ทดลองใน shell ใหม่
+login ด้วยบัญชีของตัวเอง
 
 ```text
-android create empty-activity --name=Demo --output=demo
-cd demo && ./gradlew assembleDebug
+claude
+agy
+gh auth login
+glab auth login
 ```
 
-## 10. Go และ Bun
-
-```bash
-GO=$(curl -fsSL 'https://go.dev/VERSION?m=text' | head -1)
-ARCH=$(uname -m | sed 's/x86_64/amd64/')
-rm -rf ~/.local/go
-curl -fsSL "https://go.dev/dl/$GO.darwin-$ARCH.tar.gz" | tar -xz -C ~/.local
-grep -q '.local/go/bin' ~/.zshrc ||
-  echo 'export PATH="$HOME/.local/go/bin:$HOME/go/bin:$PATH"' >> ~/.zshrc
-
-curl -fsSL https://bun.com/install | bash
-```
-
-## ตรวจผล
+## 4. ตรวจผล
 
 เปิด shell ใหม่ แล้วรัน ตัวที่ไม่ได้ลงจะขึ้น `-`
 
 ```text
-for c in claude agy node npm pnpm fallow uv dotnet rustc cargo gh glab java android adb go bun; do
+for c in claude agy gh glab node npm pnpm bun fallow uv rustc cargo go dotnet java android adb; do
   case $c in go) v=version ;; *) v=--version ;; esac
   printf '%-8s %s\n' "$c" "$(command -v "$c" >/dev/null && "$c" $v 2>/dev/null | head -1 || echo -)"
 done
@@ -171,7 +87,8 @@ done
 
 ## ข้อควรรู้
 
-- `ssh HOST คำสั่ง`, launchd และ cron ไม่อ่าน `~/.zshrc` ให้ใช้ path เต็ม หรือใส่ `PATH` ใน `~/.zshenv`
-- คำสั่ง `curl ... | bash` รันโค้ดจากเว็บนั้นทันทีด้วยสิทธิ์ของเรา ใช้เฉพาะ URL ทางการ และห้ามใส่ `sudo` ข้างหน้า `bash`
+- ผู้ใช้ทั่วไปรัน `brew install` ไม่ได้ ให้ขอผู้ดูแลเพิ่มใน `Brewfile`
+- เคยลงแบบแยกทีละตัวไว้ใน `~/.local/bin` ตัวนั้นจะถูกใช้ก่อนของ brew ดูด้วย `which -a gh` แล้วลบตัวเก่าออก
+- `ssh HOST คำสั่ง`, launchd และ cron ไม่อ่าน `~/.zprofile` ให้ใช้ path เต็ม เช่น `/opt/homebrew/bin/node`
+- หลังลง Xcode `git` และ `python3` ของระบบจะใช้ไม่ได้ทุกบัญชี จนกว่าผู้ดูแลจะรัน `sudo xcodebuild -license accept`
 - อย่าลงเครื่องมือหรือ login ไว้ในโฟลเดอร์ร่วม เพราะสมาชิกคนอื่นแก้ไฟล์ที่เรารันได้
-- Homebrew ใช้ร่วมกันหลายคนไม่สะดวก เพราะไฟล์ใน `/opt/homebrew` เป็นของคนที่ติดตั้ง คู่มือนี้จึงไม่ใช้

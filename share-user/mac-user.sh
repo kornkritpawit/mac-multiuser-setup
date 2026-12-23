@@ -18,6 +18,7 @@ GROUP=workspace
 SHARE=/Users/Shared/workspace
 SSH_GROUP=com.apple.access_ssh
 ACE="group:$GROUP allow list,add_file,search,add_subdirectory,delete_child,readattr,writeattr,readextattr,writeextattr,readsecurity,file_inherit,directory_inherit"
+BREW=/opt/homebrew
 DRY=no
 
 die()  { echo "error: $*" >&2; exit 1; }
@@ -107,12 +108,12 @@ cmd_add() {
         echo "+ เพิ่ม $key ใน $home/.ssh/authorized_keys"
     else
         # shellcheck disable=SC2016
-        sudo -H -u "$user" /bin/sh -c '
+        { cat "$key"; echo; } | (cd / && sudo -H -u "$user" /bin/sh -c '
             umask 077; cd && mkdir -p .ssh && touch .ssh/authorized_keys || exit 1
             chmod 700 .ssh; chmod 600 .ssh/authorized_keys
             while IFS= read -r line; do
                 [ -z "$line" ] || grep -qxF -- "$line" .ssh/authorized_keys || printf "%s\n" "$line" >> .ssh/authorized_keys
-            done' < <(cat "$key"; echo)
+            done')
     fi
 
     info "เพิ่มเข้ากลุ่ม"
@@ -181,6 +182,25 @@ cmd_check() {
         fi
     else
         echo "-     ยังไม่มี $SHARE (สร้างด้วย init)"
+    fi
+    # root ที่ปิดอยู่มี Password เป็น * ตัวเดียว ถ้าเปิดด้วย dsenableroot จะเป็น ********
+    if [ "$(dscl . -read /Users/root Password 2>/dev/null)" != "Password: *" ]; then
+        echo "FAIL  บัญชี root เปิดอยู่ ปิดด้วย: dsenableroot -d"; problems=$((problems + 1))
+    else
+        echo "ok    บัญชี root ปิดอยู่"
+    fi
+    # ใครเขียน /opt/homebrew ได้ จะแทรกโปรแกรมให้ผู้ดูแลรันได้
+    if [ -d "$BREW" ]; then
+        local owner; owner=$(stat -f %Su "$BREW")
+        if ! in_group "$owner" admin; then
+            echo "FAIL  $BREW เป็นของ $owner ซึ่งไม่ใช่ admin"; problems=$((problems + 1))
+        elif [ -n "$(find "$BREW" "$BREW/bin" "$BREW/Cellar" "$BREW/Caskroom" -maxdepth 0 \( -perm -o+w -o -perm -g+w ! -group admin \) 2>/dev/null)" ]; then
+            echo "FAIL  ผู้ใช้ที่ไม่ใช่ admin เขียน $BREW ได้"; problems=$((problems + 1))
+        else
+            echo "ok    Homebrew เป็นของ $owner และผู้ใช้ทั่วไปแก้ไม่ได้"
+        fi
+    else
+        echo "-     ยังไม่มี Homebrew"
     fi
     if nc -z -G 2 127.0.0.1 22 >/dev/null 2>&1; then echo "ok    Remote Login เปิดอยู่"; else echo "-     Remote Login ปิดอยู่"; fi
     fdesetup status 2>/dev/null | head -1 | sed 's/^/-     /'

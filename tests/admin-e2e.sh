@@ -93,6 +93,12 @@ chmod 750 /Users/carol
 no "check ผ่านทั้งที่ home เป็น 750"        $U check
 chmod 700 /Users/carol /Users/admin
 ok "check ผ่านเมื่อ home เป็น 700 ทุกคน"   $U check
+chk() { [[ $($U check 2>&1) == *"$1"* ]]; }
+ok "check: root ปิดอยู่"                chk "ok    บัญชี root ปิดอยู่"
+# จำลองสถานะหลัง dsenableroot ซึ่งรันซ้ำอัตโนมัติไม่ได้
+dscl . -create /Users/root Password '********'
+ok "check: จับ root ที่เปิดอยู่"          chk "FAIL  บัญชี root เปิดอยู่"
+dscl . -create /Users/root Password '*'
 no "ลบบัญชีที่ไม่มีอยู่"                  $U remove nobody-here
 no "ลบบัญชี admin"                      $U remove admin
 ok "remove bob (เก็บ home)"             $U remove bob

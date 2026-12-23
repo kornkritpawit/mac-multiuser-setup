@@ -14,11 +14,21 @@
 
 ## สิทธิ์ที่เท่ากับ root
 
-อย่าให้สิ่งเหล่านี้กับผู้ใช้ทั่วไป
+อย่าให้สิ่งเหล่านี้กับผู้ใช้ทั่วไป แม้จะดูเหมือนสิทธิ์จำกัด
 
-- กลุ่ม `admin` เพราะใช้ `sudo` ได้ทุกคำสั่ง
+- กลุ่ม `admin` เพราะใช้ `sudo` ได้ทุกคำสั่ง Mac ไม่มี admin แบบจำกัดสิทธิ์
+- สิทธิ์เขียน `/opt/homebrew` เพราะแทรกโปรแกรมที่ผู้ดูแลจะรันได้ ดู [dev-tool](../dev-tool/README.md)
 - สิทธิ์เขียน `/Library/LaunchDaemons`, `/etc` หรือสคริปต์ที่ root รัน
-- รหัสผ่าน หรือ SSH key ของผู้ดูแล
+- sudoers ที่อนุญาตคำสั่งซึ่งรันโปรแกรมอื่นต่อได้ เช่น `brew`, `find`, `vim`, `less`, `tar`
+- สิทธิ์ใช้บัญชีอื่นที่เป็น admin เช่น `sudo -u ADMIN`, รหัสผ่าน หรือ SSH key ของผู้ดูแล
+
+### บัญชี root และบัญชีผู้ดูแล
+
+- macOS ปิดบัญชี `root` มาให้ ปล่อยปิดไว้ ใช้ `sudo` จากบัญชี admin แทน ถ้าเคยเปิด ให้ปิดด้วย `dsenableroot -d`
+- มี admin เท่าที่จำเป็น และให้แต่ละคนใช้บัญชีของตัวเอง อย่าใช้บัญชี admin ร่วมกัน เพราะจะไม่รู้ว่าใครทำอะไร
+- ถอนสิทธิ์ admin ด้วย `sudo dseditgroup -o edit -d USER -t user admin` ต้องเหลือ admin ที่ login ได้อย่างน้อยหนึ่งบัญชี
+- อย่าถอนสิทธิ์หรือลบบัญชีที่เป็นเจ้าของ `/opt/homebrew` จนกว่าจะย้ายเจ้าของไปให้ admin คนอื่น
+- อย่าเปิด AI agent แบบข้ามการขออนุญาตในบัญชี admin
 
 ## 1. เตรียมเครื่อง (ครั้งเดียว)
 
@@ -35,7 +45,7 @@ sudo pmset -a sleep 0 autorestart 1         # ไม่หลับ และเ
 
 ## 2. เพิ่มผู้ใช้
 
-ให้ผู้ใช้สร้าง key บนเครื่องของตัวเองด้วย `ssh-keygen -t ed25519` แล้วส่งเฉพาะไฟล์ `.pub` มา
+ให้ผู้ใช้สร้าง key บนเครื่องของตัวเองด้วย `ssh-keygen -t ed25519` แล้วส่งเฉพาะไฟล์ `.pub` มา **อย่าใช้ `authorized_keys` ของผู้ดูแล** เพราะ key ของผู้ดูแลจะเข้าบัญชีนี้ได้ ส่วนเจ้าของบัญชีกลับเข้าไม่ได้
 
 ```bash
 ./mac-user.sh --dry-run add alice --key alice.pub     # ดูก่อนว่าจะทำอะไร
@@ -52,13 +62,15 @@ sudo ./mac-user.sh add alice --key alice.pub --name "Alice"
 ./mac-user.sh check
 ```
 
-ทุกบัญชีควรมี HOME เป็น `700` และผู้ใช้ทั่วไปต้องมี ADMIN เป็น `no` แล้วให้ผู้ใช้ลองจากเครื่องตัวเองจริง
+`check` ตรวจ home, กลุ่ม admin, บัญชี root และเจ้าของ `/opt/homebrew` ให้ทุกครั้ง จากนั้นให้ผู้ใช้ SSH จากเครื่องตัวเองจริง แล้วรันทีละบรรทัด
 
-```bash
-ssh alice@SERVER 'id; sudo -n id; ls /Users/ADMIN; touch /Users/Shared/workspace/.t && rm /Users/Shared/workspace/.t && echo workspace ok'
-```
-
-ต้องเห็น `workspace ok` ส่วน `sudo` และ `ls` ต้องถูกปฏิเสธ
+| คำสั่งที่รันเป็น alice | ผลที่ต้องได้ |
+|---|---|
+| `id -Gn` | มี `workspace` และไม่มี `admin` |
+| `sudo -n id` | ถูกปฏิเสธ |
+| `ls /Users/ADMIN` | `Permission denied` |
+| `touch /opt/homebrew/bin/x` | `Permission denied` |
+| `touch /Users/Shared/workspace/.t && rm /Users/Shared/workspace/.t` | ผ่าน |
 
 ## 4. ลบผู้ใช้
 
@@ -73,5 +85,6 @@ sudo ./mac-user.sh remove alice --delete-home    # ลบ home ด้วย ก�
 
 - สมาชิก `workspace` อ่าน แก้ และลบไฟล์ของกันได้ทั้งหมด งานส่วนตัวและความลับให้เก็บใน home
 - ไฟล์ที่ `mv` เข้ามาไม่ได้รับ ACL เพื่อนอาจแก้ไม่ได้ ให้ใช้ `cp` แทน
-- อย่าให้ root รันไฟล์จากโฟลเดอร์ร่วม
-- อย่าคัดลอก `~/.claude` ของผู้ดูแลไปให้ เพราะอาจมี token ให้แต่ละคน login เอง
+- สคริปต์, git hook หรือ virtualenv ในโฟลเดอร์ร่วมถูกคนอื่นแก้ได้ อย่าให้ root, ผู้ดูแล หรือ LaunchDaemon รันไฟล์จากที่นี่
+- ถ้า git แจ้ง `dubious ownership` ให้เจ้าตัวรัน `git config --global --add safe.directory /Users/Shared/workspace/PROJECT` เฉพาะ repo ที่เชื่อถือ
+- อย่าคัดลอก `~/.claude` ของผู้ดูแลไปให้ เพราะอาจมี token ให้แต่ละคน login เอง ค่าที่ต้องการบังคับใช้ทั้งเครื่องและไม่ใช่ความลับ ใส่ใน `/Library/Application Support/ClaudeCode/managed-settings.json` ([เอกสาร](https://code.claude.com/docs/en/managed-settings))
