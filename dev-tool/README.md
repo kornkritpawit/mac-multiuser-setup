@@ -4,7 +4,6 @@
 
 | | ผู้ดูแลลงผ่าน brew (ใช้ร่วมกัน) | แต่ละคนลงเองใน home |
 |---|---|---|
-| AI CLI | `claude`, `agy` | login |
 | JavaScript | `node`, `pnpm`, `bun`, `fallow` | `npm install -g` → `~/.local` |
 | Python | `uv` | Python → `~/.local/share/uv` |
 | Rust | `rustup` | toolchain → `~/.rustup` |
@@ -68,8 +67,6 @@ android --no-metrics sdk install platform-tools platforms/android-37.0 build-too
 login ด้วยบัญชีของตัวเอง
 
 ```text
-claude
-agy
 gh auth login
 glab auth login
 ```
@@ -79,7 +76,7 @@ glab auth login
 เปิด shell ใหม่ แล้วรัน ตัวที่ไม่ได้ลงจะขึ้น `-`
 
 ```text
-for c in claude agy gh glab node npm pnpm bun fallow uv rustc cargo go dotnet java android adb; do
+for c in gh glab node npm pnpm bun fallow uv rustc cargo go dotnet java android adb; do
   case $c in go) v=version ;; *) v=--version ;; esac
   printf '%-8s %s\n' "$c" "$(command -v "$c" >/dev/null && "$c" $v 2>/dev/null | head -1 || echo -)"
 done

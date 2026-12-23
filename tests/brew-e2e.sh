@@ -1,5 +1,5 @@
 #!/bin/bash
-# ทดสอบ dev-tool, docker (เฉพาะติดตั้ง) และ terminal-setup ตามคำสั่งในคู่มือ
+# ทดสอบ dev-tool และ terminal-setup ตามคำสั่งในคู่มือ
 # ผู้ดูแลลงผ่าน Homebrew แล้ว brewtest ซึ่งไม่ใช่ admin เข้าทาง SSH มาใช้ ยอมรันเฉพาะใน macOS VM
 #   ./tests/brew-e2e.sh        รันเป็น admin ที่ sudo ไม่ถามรหัส ไม่ใส่ sudo ข้างหน้า
 set -uo pipefail
@@ -29,20 +29,19 @@ if [ ! -x /opt/homebrew/bin/brew ]; then
 fi
 export HOMEBREW_NO_ENV_HINTS=1
 eval "$(/opt/homebrew/bin/brew shellenv bash)"
-for d in dev-tool docker terminal-setup; do
+for d in dev-tool terminal-setup; do
     ok "$d ข้อ 1" /bin/zsh -fec "cd $d; $(block $d 1)"
 done
 [ -d /Users/Shared/workspace ] || sudo $U init >/dev/null
 ssh-keygen -q -t ed25519 -N '' -f "$T/key"
 ok "สร้าง $ME ที่ไม่ใช่ admin" sudo $U add $ME --key "$T/key.pub"
-mkdir -p $R && cp -R dev-tool docker terminal-setup $R/ && chmod -R a+rX $R
+mkdir -p $R && cp -R dev-tool terminal-setup $R/ && chmod -R a+rX $R
 
 echo "# ผู้ใช้ทั่วไป"
 ok "เจอ brew ใน PATH ตั้งแต่ login ครั้งแรก" via 'command -v node'
 ok "dev-tool ข้อ 2"       via "set -e; cd $R/dev-tool; $(block dev-tool 2)"
 ok "dev-tool ข้อ 2 ซ้ำ"    via "set -e; cd $R/dev-tool; $(block dev-tool 2) [ \$(grep -c '>>> mac-multiuser' ~/.zprofile) = 1 ]"
 ok "dev-tool ข้อ 3"       via "set -e; $(block dev-tool 3)"
-ok "docker ข้อ 2"         via "set -e; $(block docker 2)"
 ok "terminal ข้อ 2"       via "set -e; cd $R/terminal-setup; $(block terminal-setup 2)"
 awk '/^```zsh/{c=1;next} /^```/{c=0} c' terminal-setup/README.md > "$T/rc"
 ok "terminal ~/.zshrc"    via "cat >> ~/.zshrc <<'RC'
@@ -52,8 +51,8 @@ ok "terminal ข้อ 3"       via "$(block terminal-setup 3)"
 ok "terminal ข้อ 4"       via "set -e; $(block terminal-setup 4)"
 ok "autosuggestions ทำงาน" via '(( ${+widgets[autosuggest-accept]} )) && [[ -n $PROMPT ]]'
 
-for c in claude agy gh glab node npm pnpm bun fallow uv rustc cargo go dotnet java android adb "docker compose" colima oh-my-posh; do
-    v=--version; case $c in go|"docker compose"|colima) v=version ;; esac
+for c in gh glab node npm pnpm bun fallow uv rustc cargo go dotnet java android adb oh-my-posh; do
+    v=--version; case $c in go) v=version ;; esac
     ok "$c" via "p=\$(whence -p ${c%% *}) && [[ \$p == /opt/homebrew/* || \$p == \$HOME/* ]] && echo \$p && $c $v"
 done
 ok "npm install -g ลง home"  via 'npm install -g semver && [[ $(whence -p semver) == $HOME/.local/* ]]'

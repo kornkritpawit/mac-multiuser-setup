@@ -1,6 +1,6 @@
 # คู่มือตั้ง Mac ให้หลายคนใช้ร่วมกัน
 
-คู่มือ สคริปต์ และ Claude Code agent สำหรับ Mac ที่มีผู้ใช้หลายคนเข้าทาง SSH แต่ละคนใช้บัญชีของตัวเองและทำงานร่วมกันได้ โดยไม่ต้องแจกสิทธิ์ admin
+คู่มือและสคริปต์สำหรับ Mac ที่มีผู้ใช้หลายคนเข้าทาง SSH แต่ละคนใช้บัญชีของตัวเองและทำงานร่วมกันได้ โดยไม่ต้องแจกสิทธิ์ admin
 
 เป็นฉบับ macOS ของ [linux-multi-user-setup](https://github.com/kornkritpawit/linux-multi-user-setup)
 
@@ -9,27 +9,15 @@
 | ลำดับ | คู่มือ | ได้อะไร |
 |---|---|---|
 | 1 | [เพิ่มผู้ใช้](share-user/README.md) | บัญชี, SSH key และโฟลเดอร์ร่วม ด้วย `mac-user.sh` |
-| 2 | [เครื่องมือนักพัฒนา](dev-tool/README.md) | AI CLI, Node.js, Python, .NET, Rust, Android, Go, gh และ glab ผู้ดูแลลงผ่าน Homebrew ครั้งเดียว |
-| เลือกใช้ | [Docker](docker/README.md) | Colima แยกรายคน |
+| 2 | [เครื่องมือนักพัฒนา](dev-tool/README.md) | Node.js, Python, .NET, Rust, Android, Go, gh และ glab ผู้ดูแลลงผ่าน Homebrew ครั้งเดียว |
 | เลือกใช้ | [รันโปรแกรมค้างไว้](service/README.md) | launchd แทน systemd |
 | เลือกใช้ | [หน้าตา terminal](terminal-setup/README.md) | Oh My Posh และเดาคำสั่งจาก history ใน zsh |
 | เลือกใช้ | [VS Code](vscode/README.md) | คำสั่ง `code` และชุด extension |
 | เลือกใช้ | [WireGuard](wireguard/README.md) | เปิด VPN ครั้งเดียว ทุกบัญชีใช้ได้ และเปิดเองตอนบูต |
 | เลือกใช้ | [Build แอป iOS](ios-build/README.md) | ผู้ดูแลลง Xcode และ iOS Simulator ครั้งเดียว ใช้ร่วมกันทั้งเครื่อง |
 | เลือกใช้ | [เข้าหน้าจอจากระยะไกล](screen-sharing/README.md) | Screen Sharing ที่แต่ละคนเข้าจอของตัวเอง |
-| เลือกใช้ | [Orca](orca/README.md) | ต่อ Orca จากคอมพิวเตอร์มาทำงานบน Mac นี้ และทำต่อบนมือถือ |
 
 ก่อนให้สิทธิ์ใคร อ่าน [สิทธิ์ที่เท่ากับ root](share-user/README.md#สิทธิ์ที่เท่ากับ-root)
-
-## ใช้ผ่าน agent
-
-[`mac-setup`](.claude/agents/mac-setup.md) เป็น agent ของ Claude Code ที่ตรวจเครื่องและพาทำตามคู่มือ เปิดจากโฟลเดอร์ของ repo นี้
-
-```bash
-claude --agent mac-setup
-```
-
-แล้วสั่งเป็นภาษาปกติ เช่น "ตรวจเครื่องนี้ให้หน่อย" หรือ "เพิ่มผู้ใช้ alice" ขั้นที่ต้องใช้ sudo agent จะให้คำสั่งมา เราเป็นคนรันเอง
 
 ## ทดสอบอะไรไปแล้ว
 
@@ -39,11 +27,9 @@ Mac mini (Apple silicon) macOS 27.3.1 และ macOS 27.3 VM เมื่อ 20
 |---|---|
 | เพิ่ม/ลบผู้ใช้, สิทธิ์ root, SSH, โฟลเดอร์ร่วม, launchd | [`tests/admin-e2e.sh`](tests/admin-e2e.sh) สร้างผู้ใช้จริงใน VM |
 | Homebrew, เครื่องมือนักพัฒนา, terminal | [`tests/brew-e2e.sh`](tests/brew-e2e.sh) ผู้ดูแลลงตามคู่มือใน VM แล้วผู้ใช้ทั่วไปเข้าทาง SSH มาใช้ |
-| เปิด container ด้วย Colima | รันด้วยมือบนเครื่องจริง เพราะใน VM เปิด VM ซ้อนไม่ได้ |
 | WireGuard | เปิดบนเครื่องจริงและต่อปลายทางจริง, cron เปิด VPN ให้เอง, บัญชีอื่นใช้ได้แต่อ่าน conf ไม่ได้ ยังไม่ได้ลอง reboot จริง |
 | Build แอป iOS | รันด้วยมือบนเครื่องจริงด้วยบัญชี admin: build, test และเปิดแอปใน simulator, build สำหรับ iPhone แบบไม่เซ็น ยังไม่ได้ลองบัญชีที่ไม่ใช่ admin, ผ่าน SSH และการเซ็นแอป |
 | เข้าหน้าจอจากระยะไกล | ผู้ใช้ทั่วไปต่อผ่าน VPN เข้าจอของตัวเองบนเครื่องจริงได้ ยังไม่ได้ยืนยันว่าการขอแชร์จอต้องรออนุญาตทุกครั้ง และยังไม่ได้ลองกับบัญชี admin คนที่สอง |
-| Orca | SSH target ใช้งานจริงบนเครื่องจริงด้วยบัญชี admin, mobile proxy รันด้วย launchd บน IP ของ VPN แล้วจับคู่, เห็นโปรเจกต์เดียวกัน, เปิดใหม่เองเมื่อหยุด และถอนสิทธิ์ได้ โดยใช้ client แบบ CLI ในเครื่องเดียวกัน ยังไม่ได้ลองมือถือจริง, ลงเป็น LaunchDaemon, Relay และ Orca Server |
 
 ทั้งสองไฟล์ไม่ยอมรันบนเครื่องจริง ใช้ macOS VM เช่นจาก [Tart](https://github.com/openai/tart)
 
@@ -51,10 +37,9 @@ Mac mini (Apple silicon) macOS 27.3.1 และ macOS 27.3 VM เมื่อ 20
 
 | ส่วน | เหตุผล |
 |---|---|
-| `orca-server.sh` | ใช้ systemd และ binary ของ Linux บน Mac ทำด้วยมือตาม [คู่มือ Orca](orca/README.md#3-orca-server-แยกต่างหาก) |
+| Docker, Orca และเครื่องมือ AI | ตั้งใจไม่รวมใน `main` ฉบับที่มีครบอยู่ที่ branch [`archive`](https://github.com/kornkritpawit/mac-multiuser-setup/tree/archive) |
 | nginx, certbot | ยังไม่ได้ทำ |
 | Herdr session กลาง | ตัว Herdr รันบน Mac ได้ แต่ส่วนที่แชร์ผ่าน systemd ยังไม่ได้ย้ายมา |
-| DeepSeek Harness | ยังไม่ได้ทดสอบ |
 
 ## ก่อนใช้งาน
 

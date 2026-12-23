@@ -1,4 +1,4 @@
-# รายการเดียวกับ https://github.com/kornkritpawit/window-dev-tool-installer
+# มาจาก https://github.com/kornkritpawit/window-dev-tool-installer ไม่รวม Docker และ AI
 # ไม่ใช้ตัวไหน ใส่ # หน้าบรรทัดนั้น จะใช้ตัวที่ปิดไว้ ให้เอา # ออก
 
 # Python / Jupyter
@@ -31,16 +31,9 @@ ms-vscode-remote.remote-ssh
 #usernamehw.errorlens
 #alexcvzz.vscode-sqlite
 
-# AI (ปิดไว้) ส่งโค้ดหรือ diff ออกไปหาผู้ให้บริการ AI ที่ตั้งไว้
-#modelharbor.modelharbor-agent
-#sitoi.ai-commit
-
 # C# / .NET (ปิดไว้ เปิดเมื่อใช้ .NET บนเครื่องนี้)
 #ms-dotnettools.vscode-dotnet-runtime
 #ms-dotnettools.csharp
 #ms-dotnettools.csdevkit
 #formulahendry.dotnet
 #kreativ-software.csharpextensions
-
-# Docker (ปิดไว้ เปิดเมื่อใช้ Docker บนเครื่องนี้)
-#ms-azuretools.vscode-docker

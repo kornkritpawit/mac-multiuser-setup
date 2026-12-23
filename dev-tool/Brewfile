@@ -1,10 +1,6 @@
 # ผู้ดูแลลงครั้งเดียว ทุกบัญชีใช้ร่วมกัน: brew bundle --file dev-tool/Brewfile
 # ไม่ใช้ตัวไหน ใส่ # หน้าบรรทัดนั้นก่อนรัน
 
-# AI coding CLI
-cask "claude-code"
-cask "antigravity-cli"
-
 # Git hosting
 brew "gh"
 brew "glab"
