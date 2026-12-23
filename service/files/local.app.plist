@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- ติดตั้งที่ /Library/LaunchDaemons/local.@USER@.@APP@.plist (root:wheel 0644)
+     แทน @USER@ และ @APP@ ก่อนติดตั้ง ห้ามลบ UserName เพราะจะกลายเป็นรันด้วย root -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>local.@USER@.@APP@</string>
+    <key>UserName</key>
+    <string>@USER@</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/zsh</string>
+        <string>-l</string>
+        <string>/Users/@USER@/services/@APP@.sh</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/@USER@</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>HOME</key>
+        <string>/Users/@USER@</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/Users/@USER@/Library/Logs/@APP@.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/@USER@/Library/Logs/@APP@.log</string>
+</dict>
+</plist>

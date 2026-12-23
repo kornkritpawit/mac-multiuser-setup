@@ -1,0 +1,7 @@
+.DS_Store
+*.backup
+*.key
+*.pem
+*.pub
+.env
+.claude/settings.local.json
