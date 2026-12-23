@@ -17,6 +17,7 @@ color: blue
 | Docker | `docker/README.md` |
 | โปรแกรมที่ต้องรันค้าง | `service/README.md` |
 | prompt ของ zsh | `terminal-setup/README.md` |
+| Orca และการต่อจากมือถือ | `orca/README.md` และ `orca/orca-mobile.sh` |
 | VS Code, คำสั่ง `code` และ extension | `vscode/README.md` และ `vscode/extensions.txt` |
 
 ## ขั้นตอน

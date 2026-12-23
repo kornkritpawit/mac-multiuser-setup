@@ -47,6 +47,7 @@ async def handle(reader, writer, expected):
 
 
 async def main():
+    last = None
     while True:
         try:
             current = target()
@@ -54,10 +55,13 @@ async def main():
                 lambda r, w, dest=current: handle(r, w, dest), ADDRESS, current[1])
             async with server:
                 print(f"Listening on {ADDRESS}:{current[1]}", flush=True)
+                last = None
                 while target() == current:
                     await asyncio.sleep(2)
         except (OSError, ValueError, KeyError) as exc:
-            print(f"Waiting for VPN or SSH runtime: {exc}", flush=True)
+            if str(exc) != last:  # once per reason, or an idle Remote would fill the log
+                last = str(exc)
+                print(f"Waiting for VPN or SSH runtime: {exc}", flush=True)
             await asyncio.sleep(10)
 
 

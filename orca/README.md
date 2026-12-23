@@ -5,7 +5,7 @@
 | ต้องการ | ใช้ | ผู้ดูแลต้องทำอะไร | ทดสอบแล้ว |
 |---|---|---|---|
 | ใช้จากคอมพิวเตอร์ | [SSH target](#1-ใช้จากคอมพิวเตอร์) | แค่เปิดบัญชีให้ SSH ได้ | ใช้งานจริง |
-| ทำงานเดิมต่อบนมือถือ | [Relay หรือ VPN](#2-ทำต่อบนมือถือ) | Relay ไม่ต้อง, VPN ลง plist | แบบ VPN ผ่าน แต่ยังไม่ได้ลองมือถือจริง |
+| ทำงานเดิมต่อบนมือถือ | [Relay หรือ VPN](#2-ทำต่อบนมือถือ) | Relay ไม่ต้อง, VPN รัน `orca-mobile.sh` | แบบ VPN ผ่าน แต่ยังไม่ได้ลองมือถือจริง |
 | server ที่ขึ้นเองหลัง reboot | [Orca Server](#3-orca-server-แยกต่างหาก) | ลงแอปและ plist | ยัง |
 
 ส่วนใหญ่ใช้แค่ข้อ 1 ก็พอ และไม่ต้องลงแอป Orca บน Mac เครื่องนี้ แอปอยู่บนคอมพิวเตอร์ที่ใช้ต่อเข้ามา
@@ -21,6 +21,7 @@
 | รันค้างไว้ | systemd user service + linger | LaunchDaemon ที่มี `UserName` |
 | ข้อมูลของ Orca Server | `~/.config/orca` | `~/Library/Application Support/orca` |
 | ข้อมูลของ SSH target | `~/.orca` | `~/.orca` |
+| มือถือ | `orca-server pair --mobile` | `orca-mobile pair` |
 
 ## 1. ใช้จากคอมพิวเตอร์
 
@@ -85,40 +86,47 @@ orca pair --mobile --relay
 
 ### แบบ VPN
 
-Orca ที่เปิดผ่าน SSH ฟังแค่ `127.0.0.1` จึงใช้ [proxy](files/orca-mobile-proxy.py) เปิดพอร์ตเดียวกันบน IP ของ [WireGuard](../wireguard/README.md)
+Orca ที่เปิดผ่าน SSH ฟังแค่ `127.0.0.1` [`orca-mobile.sh`](orca-mobile.sh) จึงเปิด [proxy](files/orca-mobile-proxy.py) ให้แต่ละบัญชีบน IP ของ [WireGuard](../wireguard/README.md) ใช้พอร์ตเดียวกับ Remote ของบัญชีนั้น ซึ่งไม่ซ้ำกันอยู่แล้ว
 
 ```text
 มือถือ → WireGuard → VPN_IP:P → proxy → 127.0.0.1:P → ~/.orca
 ```
 
-**ผู้ใช้** รันจากโฟลเดอร์นี้ ใช้ IP ของ Mac ในวง VPN แทน `10.0.0.10` (ดูจาก `ifconfig | grep 'inet '`)
+**ผู้ดูแล** รันจากโฟลเดอร์นี้ ดูก่อนได้ว่าจะทำอะไรด้วย `--dry-run`
 
 ```bash
-mkdir -p ~/services ~/Library/Logs
-install -m 600 files/orca-mobile-proxy.py ~/services/
-echo 'exec /usr/bin/python3 -I ~/services/orca-mobile-proxy.py 10.0.0.10' > ~/services/orca-mobile.sh
+./orca-mobile.sh --dry-run setup alice
+sudo ./orca-mobile.sh setup alice              # ครั้งแรกจะลงคำสั่ง orca-mobile ให้ทั้งเครื่อง
+sudo orca-mobile setup bob --ip 10.0.0.10      # ระบุ IP เองเมื่อมี VPN หลายตัว
+sudo orca-mobile list
 ```
 
-**ผู้ดูแล** ลง plist จากโฟลเดอร์นี้
+**ผู้ใช้** เปิดงานจากคอมพิวเตอร์ตามข้อ 1 ก่อน แล้วรันในบัญชีตัวเอง ไม่ต้องใช้ sudo
 
 ```bash
-U=alice APP=orca-mobile
-sed -e "s/@USER@/$U/g" -e "s/@APP@/$APP/g" ../service/files/local.app.plist > /tmp/local.$U.$APP.plist
-plutil -lint /tmp/local.$U.$APP.plist
-sudo install -o root -g wheel -m 644 /tmp/local.$U.$APP.plist /Library/LaunchDaemons/
-sudo launchctl bootstrap system /Library/LaunchDaemons/local.$U.$APP.plist
+orca-mobile pair
 ```
 
-**ผู้ใช้** ตรวจว่า log ขึ้น `Listening on 10.0.0.10:P` แล้วออก QR
+ต่อ WireGuard บนมือถือ แล้วสแกน QR ใน Orca Mobile → **Pair**
+
+| คำสั่งของผู้ใช้ | ทำอะไร |
+|---|---|
+| `orca-mobile status` | ดูว่า Remote และทางเข้าของมือถือเปิดอยู่ไหม |
+| `orca-mobile devices` | ดูอุปกรณ์ที่จับคู่แล้ว รวมคอมพิวเตอร์ด้วย |
+| `orca-mobile revoke DEVICE_ID` | ถอนสิทธิ์ |
+| `orca-mobile restart` | เริ่ม proxy ใหม่ ใช้เวลาราว 10 วินาที |
+| `orca-mobile logs` | ดู log |
+
+อัปเดตหรือถอน
 
 ```bash
-tail -3 ~/Library/Logs/orca-mobile.log
-orca pair --mobile --address 10.0.0.10
+sudo ./orca-mobile.sh update                   # หลัง git pull เริ่ม proxy ใหม่ทุกบัญชี
+sudo orca-mobile remove alice                  # งานและการจับคู่ยังอยู่
 ```
 
-ต่อ WireGuard บนมือถือ แล้วสแกน QR ใน Orca Mobile → **Pair** ถ้าพอร์ตเปลี่ยนหลัง reboot, proxy จะตามให้เอง แต่มือถืออาจต้องจับคู่ใหม่
-
-หยุดหรือถอน proxy ใช้วิธีเดียวกับ [service อื่น](../service/README.md#ดูแล)
+- proxy เปิดเองหลัง reboot แต่ Remote ไม่เปิดเอง ต้องต่อ SSH target จากคอมพิวเตอร์ก่อน มือถือจึงจะต่อได้
+- เปิดเทอร์มินัลใน Remote ค้างไว้สักอัน ไม่อย่างนั้น Remote จะหยุดเองเมื่อว่างครบ 15 นาที และมือถือปลุกมันไม่ได้
+- ถ้าพอร์ตของ Remote เปลี่ยน proxy จะตามให้เอง แต่มือถืออาจต้องจับคู่ใหม่
 
 ## 3. Orca Server แยกต่างหาก
 
@@ -144,7 +152,7 @@ exec /opt/homebrew/bin/orca serve --no-pairing --refuse-public \
 SH
 ```
 
-**ผู้ดูแล** ลง plist ด้วยคำสั่งเดียวกับข้อ 2 แต่ใช้ `APP=orca-serve`
+**ผู้ดูแล** ลง plist ตาม[คู่มือ service](../service/README.md#ติดตั้ง) โดยใช้ `APP=orca-serve`
 
 **ผู้ใช้** จับคู่จาก SSH ปกติ ไม่ใช่เทอร์มินัลใน Orca เพราะที่นั่น `orca` คือตัวของข้อ 1
 
@@ -170,8 +178,8 @@ orca pair revoke DEVICE_ID
 
 | อาการ | วิธีแก้ |
 |---|---|
-| log ขึ้น `Waiting for VPN or SSH runtime` | Remote ยังไม่เปิด หรือหยุดเองเพราะว่างเกิน 15 นาที ให้ต่อ SSH target จากคอมพิวเตอร์ และเช็กว่า VPN เปิดอยู่ proxy จะลองใหม่ทุก 10 วินาที |
-| log ขึ้น `Address already in use` | มีโปรแกรมอื่นใช้พอร์ตนั้นบน VPN IP ดูด้วย `sudo lsof -nP -iTCP:P -sTCP:LISTEN` |
+| `orca-mobile logs` ขึ้น `Waiting for VPN or SSH runtime` | Remote ยังไม่เปิด หรือหยุดเองเพราะว่างเกิน 15 นาที ให้ต่อ SSH target จากคอมพิวเตอร์ และเช็กว่า VPN เปิดอยู่ proxy จะลองใหม่ทุก 10 วินาที |
+| `orca-mobile logs` ขึ้น `Address already in use` | มีโปรแกรมอื่นใช้พอร์ตนั้นบน VPN IP ดูด้วย `sudo lsof -nP -iTCP:P -sTCP:LISTEN` |
 | มือถือไม่เห็นงาน | ดูว่าเลือกโฮสต์ถูก และ QR ออกจากบัญชีเดียวกับที่เปิดงาน |
 | เทอร์มินัลใน Orca ต่อเครื่องอื่นในวง LAN ไม่ได้ (`no route to host`) | [macOS 15 ขึ้นไปบล็อก](https://github.com/stablyai/orca/blob/v1.4.320/docs/site/content/docs/ssh.mdx#macos-hosts-local-network-access)หลัง SSH session แรกจบ ปิดเทอร์มินัลทั้งหมด แล้วกด **Restart Orca’s server…** ใน Settings → SSH |
 

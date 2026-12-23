@@ -43,7 +43,7 @@ Mac mini (Apple silicon) macOS 27.3.1 และ macOS 27.3 VM เมื่อ 20
 | WireGuard | เปิดบนเครื่องจริงและต่อปลายทางจริง, cron เปิด VPN ให้เอง, บัญชีอื่นใช้ได้แต่อ่าน conf ไม่ได้ ยังไม่ได้ลอง reboot จริง |
 | Build แอป iOS | รันด้วยมือบนเครื่องจริงด้วยบัญชี admin: build, test และเปิดแอปใน simulator, build สำหรับ iPhone แบบไม่เซ็น ยังไม่ได้ลองบัญชีที่ไม่ใช่ admin, ผ่าน SSH และการเซ็นแอป |
 | เข้าหน้าจอจากระยะไกล | ผู้ใช้ทั่วไปต่อผ่าน VPN เข้าจอของตัวเองบนเครื่องจริงได้ ยังไม่ได้ยืนยันว่าการขอแชร์จอต้องรออนุญาตทุกครั้ง และยังไม่ได้ลองกับบัญชี admin คนที่สอง |
-| Orca | SSH target ใช้งานจริงบนเครื่องจริงด้วยบัญชี admin, mobile proxy รันด้วย launchd บน IP ของ VPN แล้วจับคู่, เห็นโปรเจกต์เดียวกัน, เปิดใหม่เองเมื่อหยุด และถอนสิทธิ์ได้ โดยใช้ client แบบ CLI ในเครื่องเดียวกัน ยังไม่ได้ลองมือถือจริง, ลงเป็น LaunchDaemon, Relay และ Orca Server |
+| Orca | SSH target ใช้งานจริงบนเครื่องจริงด้วยบัญชี admin, `orca-mobile.sh` ทุกคำสั่งรันบน IP ของ VPN จริง แต่ลงใน session ของผู้ใช้แทน LaunchDaemon และใช้ client แบบ CLI ในเครื่องเดียวกัน ยังไม่ได้ลองรันด้วย sudo, หลายบัญชีพร้อมกัน, มือถือจริง, Relay และ Orca Server |
 
 ทั้งสองไฟล์ไม่ยอมรันบนเครื่องจริง ใช้ macOS VM เช่นจาก [Tart](https://github.com/openai/tart)
 
@@ -51,7 +51,7 @@ Mac mini (Apple silicon) macOS 27.3.1 และ macOS 27.3 VM เมื่อ 20
 
 | ส่วน | เหตุผล |
 |---|---|
-| `orca-server.sh` | ใช้ systemd และ binary ของ Linux บน Mac ทำด้วยมือตาม [คู่มือ Orca](orca/README.md#3-orca-server-แยกต่างหาก) |
+| `orca-server.sh` | ใช้ systemd และ binary ของ Linux บน Mac ใช้ [`orca-mobile.sh`](orca/README.md#แบบ-vpn) สำหรับมือถือ ส่วน Orca Server ยังต้อง[ทำด้วยมือ](orca/README.md#3-orca-server-แยกต่างหาก) |
 | nginx, certbot | ยังไม่ได้ทำ |
 | Herdr session กลาง | ตัว Herdr รันบน Mac ได้ แต่ส่วนที่แชร์ผ่าน systemd ยังไม่ได้ย้ายมา |
 | DeepSeek Harness | ยังไม่ได้ทดสอบ |
