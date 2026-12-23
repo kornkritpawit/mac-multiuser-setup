@@ -41,6 +41,8 @@ sudo dseditgroup -o edit -a "$USER" -t user workspace     # ให้ผู้�
 sudo pmset -a sleep 0 autorestart 1         # ไม่หลับ และเปิดเองหลังไฟดับ
 ```
 
+ถ้า `init` แจ้งว่าโฟลเดอร์มีอยู่แล้วและไม่ใช่ของ root ให้ดูว่ามีไฟล์ข้างในไหม ถ้าว่างให้ลบด้วย `rmdir /Users/Shared/workspace` แล้วรันใหม่ หลังเพิ่มตัวเองเข้ากลุ่ม ให้ logout แล้ว login ใหม่
+
 ถ้าเปิด FileVault ไว้ หลัง reboot จะใช้ SSH key ไม่ได้จนกว่าจะปลดล็อกดิสก์ ตั้งแต่ macOS 26 ปลดล็อกผ่าน SSH ด้วยรหัสผ่านได้ (`man apple_ssh_and_filevault`)
 
 ## 2. เพิ่มผู้ใช้
