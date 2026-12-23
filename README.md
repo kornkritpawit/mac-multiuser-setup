@@ -13,6 +13,7 @@
 | เลือกใช้ | [Docker](docker/README.md) | Colima แยกรายคน |
 | เลือกใช้ | [รันโปรแกรมค้างไว้](service/README.md) | launchd แทน systemd |
 | เลือกใช้ | [หน้าตา terminal](terminal-setup/README.md) | Oh My Posh และเดาคำสั่งจาก history ใน zsh |
+| เลือกใช้ | [WireGuard](wireguard/README.md) | เปิด VPN ครั้งเดียว ทุกบัญชีใช้ได้ และเปิดเองตอนบูต |
 
 ## ใช้ผ่าน agent
 
@@ -33,6 +34,7 @@ Mac mini (Apple silicon) macOS 27.3.1 และ macOS 27.3 VM เมื่อ 20
 | เพิ่ม/ลบผู้ใช้, SSH, โฟลเดอร์ร่วม, launchd | [`tests/admin-e2e.sh`](tests/admin-e2e.sh) สร้างผู้ใช้จริงใน VM |
 | เครื่องมือนักพัฒนา | [`tests/dev-tool.sh`](tests/dev-tool.sh) ดึงคำสั่งจากคู่มือไปรันใน home ชั่วคราว |
 | Docker, terminal, build แอป Android | รันตามคู่มือด้วยมือใน home ชั่วคราว |
+| WireGuard | เปิดบนเครื่องจริงและต่อปลายทางจริง, cron เปิด VPN ให้เอง, บัญชีอื่นใช้ได้แต่อ่าน conf ไม่ได้ ยังไม่ได้ลอง reboot จริง |
 
 `admin-e2e.sh` ไม่ยอมรันบนเครื่องจริง ใช้ macOS VM เช่นจาก [Tart](https://github.com/openai/tart)
 

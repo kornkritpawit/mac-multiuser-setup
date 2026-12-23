@@ -5,3 +5,4 @@
 *.pub
 .env
 .claude/settings.local.json
+*.conf
