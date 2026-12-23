@@ -74,7 +74,27 @@ sudo ./mac-user.sh add alice --key alice.pub --name "Alice"
 | `touch /opt/homebrew/bin/x` | `Permission denied` |
 | `touch /Users/Shared/workspace/.t && rm /Users/Shared/workspace/.t` | ผ่าน |
 
-## 4. ลบผู้ใช้
+## 4. บังคับปิดแอปหรือ sign out
+
+บอกให้ผู้ใช้บันทึกงานก่อนเสมอ การบังคับปิดทำให้งานที่ยังไม่บันทึกหาย ใช้เมื่อโปรแกรมค้าง หรือต้องตัดการใช้งานด้วยเหตุผลด้านความปลอดภัย เลือกข้อที่เบาที่สุดที่พอ คำสั่งชุดนี้ยังไม่ได้ทดสอบ
+
+| ต้องการ | คำสั่ง |
+|---|---|
+| ปิดแอปเดียว | `sudo pkill -u alice -x Terminal` |
+| sign out จากหน้าจอ | `sudo launchctl bootout gui/$(id -u alice)` |
+| ปิดทุกโปรแกรมของผู้ใช้ รวม SSH และงานเบื้องหลัง | `sudo pkill -9 -u alice` |
+
+การ sign out ไม่ได้ห้าม login ใหม่ ถ้าต้องการระงับการเข้าจากระยะไกล ให้ถอนสิทธิ์ก่อน แล้วค่อยตัด session ที่ค้างอยู่
+
+```bash
+sudo dseditgroup -o edit -d alice -t user com.apple.access_ssh
+sudo dseditgroup -o edit -d alice -t user com.apple.access_screensharing
+sudo pkill -9 -u alice
+```
+
+ไฟล์ของผู้ใช้ยังอยู่ครบ และยัง login ที่หน้าเครื่องได้ถ้ารู้รหัสผ่าน ให้สิทธิ์คืนด้วยคำสั่งเดิมโดยเปลี่ยน `-d` เป็น `-a`
+
+## 5. ลบผู้ใช้
 
 ```bash
 sudo ./mac-user.sh remove alice                  # เก็บ /Users/alice ไว้
