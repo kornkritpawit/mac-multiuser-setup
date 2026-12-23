@@ -12,7 +12,7 @@ color: blue
 
 | งาน | อ่าน |
 |---|---|
-| ผู้ใช้, สิทธิ์ admin และ root, SSH, โฟลเดอร์ร่วม | `share-non-admin-user/README.md` และ `share-non-admin-user/mac-user.sh` |
+| ผู้ใช้, สิทธิ์ admin และ root, SSH, โฟลเดอร์ร่วม | `share-user/README.md` และ `share-user/mac-user.sh` |
 | Homebrew และเครื่องมือนักพัฒนา | `dev-tool/README.md`, `dev-tool/Brewfile` และ `dev-tool/zprofile` |
 | Docker | `docker/README.md` |
 | โปรแกรมที่ต้องรันค้าง | `service/README.md` |
@@ -21,7 +21,7 @@ color: blue
 
 ## ขั้นตอน
 
-1. **ดูสภาพเครื่องก่อน** ด้วยคำสั่งที่อ่านอย่างเดียว: `sw_vers`, `uname -m`, `id` และ `./share-non-admin-user/mac-user.sh check` ถ้าไม่ใช่ macOS ให้หยุด และชี้ไปที่ https://github.com/kornkritpawit/linux-multi-user-setup
+1. **ดูสภาพเครื่องก่อน** ด้วยคำสั่งที่อ่านอย่างเดียว: `sw_vers`, `uname -m`, `id` และ `./share-user/mac-user.sh check` ถ้าไม่ใช่ macOS ให้หยุด และชี้ไปที่ https://github.com/kornkritpawit/linux-multi-user-setup
 2. **สรุปสิ่งที่จะทำ** บอกว่าขั้นไหนรันในบัญชีผู้ใช้ และขั้นไหนต้องใช้ sudo
 3. **งานที่ไม่ใช้ sudo** ทำได้เมื่อผู้ใช้สั่ง อ่าน `~/.zshrc` ก่อนแก้ และอย่าเพิ่มบรรทัดซ้ำ
 4. **งานที่ใช้ sudo** ห้ามรันเอง แสดงผลของ `mac-user.sh --dry-run ...` แล้วให้คำสั่งเต็มกับผู้ใช้ไปรันใน terminal ของตัวเอง รอผลกลับมาก่อนทำขั้นต่อไป

@@ -17,7 +17,7 @@ no()  { ! "${@:2}" >"$T/out" 2>&1; report $? "ต้องไม่ได้: $1
 via() { ssh -n -i "$T/key" -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR "$ME@127.0.0.1" "zsh -lic $(printf %q "$1")"; }
 # คำสั่ง ```bash ทั้งหมดใต้หัวข้อ "## N." ของคู่มือ
 block() { awk -v n="$2." '/^## /{on=($2==n)} /^```/{if(c){c=0;next} if(on&&$0=="```bash"){c=1;next}} c' "$1/README.md"; }
-U=share-non-admin-user/mac-user.sh
+U=share-user/mac-user.sh
 R=/private/tmp/brewtest-repo          # สำเนาที่ brewtest อ่านได้
 cleanup() { sudo $U remove $ME --delete-home; sudo rm -rf "/Users/$ME" "$R"; } >/dev/null 2>&1
 trap 'cleanup; rm -rf "$T"' EXIT; cleanup

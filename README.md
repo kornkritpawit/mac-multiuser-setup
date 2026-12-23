@@ -8,7 +8,7 @@
 
 | ลำดับ | คู่มือ | ได้อะไร |
 |---|---|---|
-| 1 | [เพิ่มผู้ใช้](share-non-admin-user/README.md) | บัญชี, SSH key และโฟลเดอร์ร่วม ด้วย `mac-user.sh` |
+| 1 | [เพิ่มผู้ใช้](share-user/README.md) | บัญชี, SSH key และโฟลเดอร์ร่วม ด้วย `mac-user.sh` |
 | 2 | [เครื่องมือนักพัฒนา](dev-tool/README.md) | AI CLI, Node.js, Python, .NET, Rust, Android, Go, gh และ glab ผู้ดูแลลงผ่าน Homebrew ครั้งเดียว |
 | เลือกใช้ | [Docker](docker/README.md) | Colima แยกรายคน |
 | เลือกใช้ | [รันโปรแกรมค้างไว้](service/README.md) | launchd แทน systemd |
@@ -19,7 +19,7 @@
 | เลือกใช้ | [เข้าหน้าจอจากระยะไกล](screen-sharing/README.md) | Screen Sharing ที่แต่ละคนเข้าจอของตัวเอง |
 | เลือกใช้ | [Orca](orca/README.md) | ต่อ Orca จากคอมพิวเตอร์มาทำงานบน Mac นี้ และทำต่อบนมือถือ |
 
-ก่อนให้สิทธิ์ใคร อ่าน [สิทธิ์ที่เท่ากับ root](share-non-admin-user/README.md#สิทธิ์ที่เท่ากับ-root)
+ก่อนให้สิทธิ์ใคร อ่าน [สิทธิ์ที่เท่ากับ root](share-user/README.md#สิทธิ์ที่เท่ากับ-root)
 
 ## ใช้ผ่าน agent
 

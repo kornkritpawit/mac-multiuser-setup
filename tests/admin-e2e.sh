@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.." || exit 1
 case "$(sysctl -n hw.model)" in VirtualMac*) ;; *) echo "รันได้เฉพาะใน macOS VM" >&2; exit 2 ;; esac
 [ "$(id -u)" -eq 0 ] || { echo "ต้องรันด้วย sudo" >&2; exit 2; }
 
-U=share-non-admin-user/mac-user.sh
+U=share-user/mac-user.sh
 WS=/Users/Shared/workspace
 T=$(mktemp -d); chmod 755 "$T"
 cleanup() {     # ให้รันซ้ำใน VM เดิมได้
