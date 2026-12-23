@@ -1,5 +1,5 @@
 #!/bin/bash
-# ทดสอบ dev-tool และ terminal-setup ตามคำสั่งในคู่มือ
+# ทดสอบ dev-tool, terminal-setup และ font ตามคำสั่งในคู่มือ
 # ผู้ดูแลลงผ่าน Homebrew แล้ว brewtest ซึ่งไม่ใช่ admin เข้าทาง SSH มาใช้ ยอมรันเฉพาะใน macOS VM
 #   ./tests/brew-e2e.sh        รันเป็น admin ที่ sudo ไม่ถามรหัส ไม่ใส่ sudo ข้างหน้า
 set -uo pipefail
@@ -32,10 +32,11 @@ eval "$(/opt/homebrew/bin/brew shellenv bash)"
 for d in dev-tool terminal-setup; do
     ok "$d ข้อ 1" /bin/zsh -fec "cd $d; $(block $d 1)"
 done
+ok "font ข้อ 1"    /bin/zsh -fec "cd font; $(block font 1)"
 [ -d /Users/Shared/workspace ] || sudo $U init >/dev/null
 ssh-keygen -q -t ed25519 -N '' -f "$T/key"
 ok "สร้าง $ME ที่ไม่ใช่ admin" sudo $U add $ME --key "$T/key.pub"
-mkdir -p $R && cp -R dev-tool terminal-setup $R/ && chmod -R a+rX $R
+mkdir -p $R && cp -R dev-tool terminal-setup font $R/ && chmod -R a+rX $R
 
 echo "# ผู้ใช้ทั่วไป"
 ok "เจอ brew ใน PATH ตั้งแต่ login ครั้งแรก" via 'command -v node'
@@ -47,7 +48,7 @@ awk '/^```zsh/{c=1;next} /^```/{c=0} c' terminal-setup/README.md > "$T/rc"
 ok "terminal ~/.zshrc"    via "cat >> ~/.zshrc <<'RC'
 $(cat "$T/rc")
 RC"
-ok "terminal ข้อ 3"       via "$(block terminal-setup 3)"
+ok "เห็นฟอนต์ที่ผู้ดูแลลง"   via "$R/font/mac-font.sh check | grep '^ok .*CaskaydiaMonoNF-Regular'"
 ok "terminal ข้อ 4"       via "set -e; $(block terminal-setup 4)"
 ok "autosuggestions ทำงาน" via '(( ${+widgets[autosuggest-accept]} )) && [[ -n $PROMPT ]]'
 

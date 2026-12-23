@@ -12,6 +12,7 @@
 | 2 | [เครื่องมือนักพัฒนา](dev-tool/README.md) | Node.js, Python, .NET, Rust, Android, Go, gh และ glab ผู้ดูแลลงผ่าน Homebrew ครั้งเดียว |
 | เลือกใช้ | [รันโปรแกรมค้างไว้](service/README.md) | launchd แทน systemd |
 | เลือกใช้ | [หน้าตา terminal](terminal-setup/README.md) | Oh My Posh และเดาคำสั่งจาก history ใน zsh |
+| เลือกใช้ | [ฟอนต์](font/README.md) | ฟอนต์ชุดเดียวกับเครื่อง Windows สำหรับ terminal และเอกสารไทย |
 | เลือกใช้ | [VS Code](vscode/README.md) | คำสั่ง `code` และชุด extension |
 | เลือกใช้ | [WireGuard](wireguard/README.md) | เปิด VPN ครั้งเดียว ทุกบัญชีใช้ได้ และเปิดเองตอนบูต |
 | เลือกใช้ | [Build แอป iOS](ios-build/README.md) | ผู้ดูแลลง Xcode และ iOS Simulator ครั้งเดียว ใช้ร่วมกันทั้งเครื่อง |
@@ -28,6 +29,7 @@ Mac mini (Apple silicon) macOS 27.3.1 และ macOS 27.3 VM เมื่อ 20
 |---|---|
 | เพิ่ม/ลบผู้ใช้, สิทธิ์ root, SSH, โฟลเดอร์ร่วม, launchd | [`tests/admin-e2e.sh`](tests/admin-e2e.sh) สร้างผู้ใช้จริงใน VM |
 | Homebrew, เครื่องมือนักพัฒนา, terminal | [`tests/brew-e2e.sh`](tests/brew-e2e.sh) ผู้ดูแลลงตามคู่มือใน VM แล้วผู้ใช้ทั่วไปเข้าทาง SSH มาใช้ |
+| ฟอนต์ | รัน [`mac-font.sh`](font/README.md) บนเครื่องจริงด้วยบัญชี admin: ลงฟอนต์ได้ทั้งในหน้าจอปกติและใน session ที่ไม่มีหน้าจอแบบเดียวกับ SSH, ตั้ง Terminal, VS Code และ Ghostty แล้วไอคอนใน Terminal ขึ้นครบ ยังไม่ได้ลองบัญชีที่ไม่ใช่ admin, iTerm2, Orca และส่วนฟอนต์ที่เพิ่มใน `brew-e2e.sh` |
 | WireGuard | เปิดบนเครื่องจริงและต่อปลายทางจริง, cron เปิด VPN ให้เอง, บัญชีอื่นใช้ได้แต่อ่าน conf ไม่ได้ ยังไม่ได้ลอง reboot จริง |
 | Build แอป iOS | รันด้วยมือบนเครื่องจริงด้วยบัญชี admin: build, test และเปิดแอปใน simulator, build สำหรับ iPhone แบบไม่เซ็น ยังไม่ได้ลองบัญชีที่ไม่ใช่ admin, ผ่าน SSH และการเซ็นแอป |
 | เข้าหน้าจอจากระยะไกล | ผู้ใช้ทั่วไปต่อผ่าน VPN เข้าจอของตัวเองบนเครื่องจริงได้ ยังไม่ได้ยืนยันว่าการขอแชร์จอต้องรออนุญาตทุกครั้ง และยังไม่ได้ลองกับบัญชี admin คนที่สอง |

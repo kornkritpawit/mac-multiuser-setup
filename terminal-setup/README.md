@@ -1,6 +1,6 @@
 # Terminal setup: Oh My Posh + zsh-autosuggestions
 
-ตั้ง prompt และตัวเดาคำสั่งของ zsh ให้เหมือนกันทุกบัญชี ผู้ดูแลลงโปรแกรมครั้งเดียว ส่วนธีม `~/.zshrc` และฟอนต์ตั้งแยกในแต่ละบัญชี
+ตั้ง prompt และตัวเดาคำสั่งของ zsh ให้เหมือนกันทุกบัญชี ผู้ดูแลลงโปรแกรมและฟอนต์ครั้งเดียว ส่วนธีม `~/.zshrc` และฟอนต์ในแอปตั้งแยกในแต่ละบัญชี
 
 | ส่วน | หน้าที่ | เวอร์ชันที่ทดสอบ |
 |---|---|---|
@@ -47,20 +47,16 @@ source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 ## 3. ฟอนต์
 
-ลงบนเครื่องที่เปิดหน้าต่าง terminal ถ้าเข้ามาทาง SSH ให้ลงที่เครื่องต้นทาง คำสั่งนี้ลงใน `~/Library/Fonts` ของตัวเอง
+ไอคอนใน prompt ต้องใช้ Nerd Font ชุดนี้ใช้ `CaskaydiaMono Nerd Font` ตัวเดียวกับ[เครื่อง Windows](https://github.com/kornkritpawit/window-dev-tool-installer)
 
-```bash
-oh-my-posh font install meslo
+ทำบนเครื่องที่เปิดหน้าต่าง terminal ถ้าเข้ามาทาง SSH ให้ทำที่เครื่องต้นทาง ผู้ดูแลลงฟอนต์ครั้งเดียว แล้วแต่ละคนตั้งแอปของตัวเอง
+
+```text
+../font/mac-font.sh install
+../font/mac-font.sh terminal
 ```
 
-แล้วเลือกฟอนต์ในแอปที่ใช้ ลงฟอนต์อย่างเดียวยังไม่พอ
-
-| แอป | ตั้งที่ |
-|---|---|
-| Terminal.app | Settings → Profiles → เลือก profile ที่ใช้ → Text → Font → Change… → `MesloLGM Nerd Font` |
-| VS Code | ใส่ `"terminal.integrated.fontFamily": "MesloLGM Nerd Font"` ใน `settings.json` |
-
-ถ้าไม่เห็นชื่อฟอนต์ ให้ปิดแอปแล้วเปิดใหม่
+iTerm2, Orca และวิธีแก้ปัญหา ดู[คู่มือฟอนต์](../font/README.md)
 
 ## 4. ตรวจผล
 

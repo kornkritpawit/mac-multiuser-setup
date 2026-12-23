@@ -42,5 +42,6 @@ grep -Eo '^[^# ]+' extensions.txt | grep -vixFf <(code --list-extensions) || tru
 
 - extension รันด้วยสิทธิ์ของบัญชีเรา ลงเฉพาะตัวที่เชื่อถือ
 - ต่อเข้ามาด้วย Remote - SSH จะใช้ extension คนละชุด อยู่ใน `~/.vscode-server` ให้ลงจากหน้า Extensions ของหน้าต่างที่ต่ออยู่
+- ฟอนต์ใน terminal ของ VS Code ตั้งด้วย [`mac-font.sh terminal`](../font/README.md)
 - ไอคอนไฟล์ไม่เปลี่ยนเอง เลือกที่ Command Palette → `Preferences: File Icon Theme`
 - ถอนด้วย `code --uninstall-extension ID`
