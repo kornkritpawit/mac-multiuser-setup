@@ -2,7 +2,7 @@
 # ตั้ง Mac เครื่องใหม่ให้เหมือนเครื่องนี้ และตั้ง terminal ให้ผู้ใช้ใหม่ (ใช้ได้กับ bash 3.2 ที่ติดมากับ macOS)
 #
 #   mac-setup.sh machine         ลง Homebrew, แอป และฟอนต์ ตั้งเครื่องไม่ให้หลับ ตั้ง RustDesk แล้วทำ user ให้บัญชีเรา
-#   mac-setup.sh user USER       ให้ USER ใช้โฟลเดอร์ร่วม ตั้ง shell, prompt และฟอนต์ terminal แล้วลง Rust กับ dsh
+#   mac-setup.sh user USER       ให้ USER ใช้โฟลเดอร์ร่วม ตั้ง bash, prompt และฟอนต์ terminal แล้วลง Rust กับ dsh
 #   mac-setup.sh save-rustdesk   เก็บค่าเซิร์ฟเวอร์ RustDesk ของเครื่องนี้ลง rustdesk.conf ไว้ใช้กับเครื่องใหม่
 #   mac-setup.sh check           ดูว่าขาดอะไร ทั้งเครื่องและทุกบัญชี (อ่านอย่างเดียว)
 #
@@ -19,6 +19,8 @@ RD=/Applications/RustDesk.app/Contents/MacOS/RustDesk
 RD_CONF="$HERE/rustdesk.conf"        # .gitignore กัน *.conf ไว้แล้ว
 RD_KEYS="custom-rendezvous-server relay-server api-server key verification-method"
 DSH_VERSION=0.3.0-rc.4               # ให้ตรงกับ dsh/README.md
+BASH_BIN=$PREFIX/bin/bash            # bash ที่มากับ macOS เป็นรุ่น 3.2 ใช้ ble.sh และ completion ไม่ได้
+BLE_COMMIT=152942758f567e51fd17bdc7b3783d27b3c476aa     # รุ่นที่ทดสอบ ให้ตรงกับ terminal-setup/README.md
 GROUP=workspace                      # GROUP และ SHARE ให้ตรงกับ share-user/mac-user.sh
 SHARE=/Users/Shared/workspace
 ME=$(id -un)
@@ -35,6 +37,7 @@ run()  { if [ "$DRY" = yes ]; then printf '+'; printf ' %q' "$@"; echo; else "$@
 need_sudo() { sudo -n true 2>/dev/null || die "sudo ยังถามรหัสผ่าน ตั้งตาม AGENTS.md ข้อ 1 ก่อน"; }
 in_group()  { dseditgroup -o checkmember -m "$1" "$2" >/dev/null 2>&1; }
 user_uid()  { dscl . -read "/Users/$1" UniqueID 2>/dev/null | awk '{print $2}'; }
+user_login_shell() { dscl . -read "/Users/$1" UserShell 2>/dev/null | awk '{print $2}'; }
 all_users() { dscl . -list /Users UniqueID | awk '$2 >= 501 && $2 < 60000 {print $1}'; }
 # ออกจากโฟลเดอร์ปัจจุบันก่อน เพราะผู้ใช้คนอื่นเปิด home ของเราไม่ได้
 as_user()   { local u=$1; shift; if [ "$u" = "$ME" ]; then (cd / && "$@"); else (cd / && sudo -n -H -u "$u" "$@"); fi; }
@@ -43,9 +46,10 @@ as_user()   { local u=$1; shift; if [ "$u" = "$ME" ]; then (cd / && "$@"); else 
 stage() {
     [ -z "$STAGE" ] || return 0
     STAGE=$(mktemp -d /private/tmp/mac-setup.XXXXXX)
-    cp "$REPO/font/mac-font.sh" "$REPO/dev-tool/zprofile" "$REPO/terminal-setup/zshrc" "$REPO/terminal-setup/paradox.omp.json" "$STAGE/"
+    cp "$REPO/font/mac-font.sh" "$REPO/dev-tool/bashrc" "$REPO/dev-tool/bash_profile" "$REPO/terminal-setup/paradox.omp.json" "$STAGE/"
+    cp "$REPO/terminal-setup/bashrc" "$STAGE/bashrc-terminal"
     chmod 755 "$STAGE" "$STAGE/mac-font.sh"
-    chmod 644 "$STAGE/zprofile" "$STAGE/zshrc" "$STAGE/paradox.omp.json"
+    chmod 644 "$STAGE/bashrc" "$STAGE/bashrc-terminal" "$STAGE/bash_profile" "$STAGE/paradox.omp.json"
 }
 
 # ---------- Homebrew และแอป ----------
@@ -155,7 +159,7 @@ cmd_user() {
     [ -n "$user" ] || die "วิธีใช้: user USER"
     need_sudo
     [[ $user =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ ]] && [ "$(user_uid "$user")" -ge 501 ] 2>/dev/null || die "ไม่มีผู้ใช้ $user"
-    if [ "$DRY" = yes ]; then echo "+ สร้าง $SHARE ถ้ายังไม่มี เพิ่ม $user เข้ากลุ่ม $GROUP ตั้ง shell, prompt และฟอนต์ terminal แล้วลง Rust กับ dsh"; return 0; fi
+    if [ "$DRY" = yes ]; then echo "+ สร้าง $SHARE ถ้ายังไม่มี เพิ่ม $user เข้ากลุ่ม $GROUP ตั้ง bash, prompt และฟอนต์ terminal แล้วลง Rust กับ dsh"; return 0; fi
     stage
     user_shared "$user" || failed="$failed โฟลเดอร์ร่วม"
     user_shell "$user" || failed="$failed shell"
@@ -175,25 +179,50 @@ user_shared() {
     echo "    เพิ่มเข้ากลุ่ม $GROUP แล้ว ถ้า $user เปิดใช้งานค้างอยู่ ให้ออกแล้วเข้าใหม่"
 }
 
+# ใช้ bash จาก Homebrew เป็น shell หลักให้เหมือน Linux ไฟล์ตั้งค่าที่มีอยู่แล้วจะไม่ถูกแก้
 user_shell() {
-    local user=$1
-    info "$user: shell และ prompt"
-    as_user "$user" /bin/bash -s -- "$STAGE" "$PREFIX" <<'SH'
-set -eu
-stage=$1 prefix=$2; cd ~
+    local user=$1 old
+    info "$user: bash และ prompt"
+    if [ ! -x "$BASH_BIN" ]; then echo "    ยังไม่มี $BASH_BIN ข้าม"; return 0; fi
+    as_user "$user" /bin/bash -s -- "$STAGE" "$PREFIX" "$BLE_COMMIT" <<'SH' || return 1
+set -euo pipefail
+stage=$1 prefix=$2 ble=$3; cd ~
+export PATH="$prefix/bin:$PATH"
 add() {   # ไฟล์, ข้อความที่แปลว่ามีแล้ว, ไฟล์ที่จะต่อท้าย
-    if grep -q "$2" "$1" 2>/dev/null; then echo "    ~/$1 มีอยู่แล้ว"
-    else cat "$3" >> "$1"; echo "    เพิ่มใน ~/$1"; fi
+    if grep -qE "$2" "$1" 2>/dev/null; then echo "    ~/$1 มีอยู่แล้ว ($4)"
+    else cat "$3" >> "$1"; echo "    เพิ่มใน ~/$1 ($4)"; fi
 }
-if [ -x "$prefix/bin/brew" ]; then add .zprofile 'brew shellenv' "$stage/zprofile"; else echo "    ยังไม่มี Homebrew ข้าม ~/.zprofile"; fi
-if [ -x "$prefix/bin/oh-my-posh" ] && [ -f "$prefix/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]; then
+add .bashrc 'brew shellenv|/opt/homebrew/bin' "$stage/bashrc" "path"
+if [ -x "$prefix/bin/oh-my-posh" ]; then
     mkdir -p .config/oh-my-posh
     [ -f .config/oh-my-posh/paradox.omp.json ] || cp "$stage/paradox.omp.json" .config/oh-my-posh/
-    add .zshrc 'oh-my-posh init zsh' "$stage/zshrc"
+    add .bashrc 'oh-my-posh init' "$stage/bashrc-terminal" "prompt"
 else
-    echo "    ยังไม่มี Oh My Posh ข้าม ~/.zshrc"
+    echo "    ยังไม่มี Oh My Posh ข้าม prompt"
+fi
+add .bash_profile 'bashrc' "$stage/bash_profile" "เรียก ~/.bashrc"
+if [ -r .local/share/blesh/ble.sh ]; then echo "    มี ble.sh อยู่แล้ว"
+elif ! command -v gmake gawk >/dev/null; then echo "    ยังไม่มี make หรือ gawk จาก Homebrew ข้าม ble.sh"
+else
+    src=$(mktemp -d); trap 'rm -rf "$src"' EXIT
+    {
+        git -C "$src" init -q &&
+        git -C "$src" remote add origin https://github.com/akinomyoga/ble.sh.git &&
+        git -C "$src" fetch -q --depth 1 origin "$ble" &&
+        git -C "$src" checkout -q FETCH_HEAD &&
+        git -C "$src" submodule --quiet update --init --recursive --depth 1 &&
+        gmake -C "$src" install PREFIX="$HOME/.local"
+    } </dev/null >"$src.log" 2>&1 || { tail -5 "$src.log"; rm -f "$src.log"; echo "    ลง ble.sh ไม่สำเร็จ"; exit 1; }
+    rm -f "$src.log"; echo "    ลง ble.sh แล้ว"
 fi
 SH
+    old=$(user_login_shell "$user")
+    if [ "$old" = "$BASH_BIN" ]; then echo "    shell หลักเป็น bash อยู่แล้ว"; return 0; fi
+    # ถ้าไฟล์ตั้งค่าพังแล้วยังเปลี่ยน shell เจ้าของบัญชีจะ SSH เข้าไม่ได้
+    as_user "$user" "$BASH_BIN" -lc true </dev/null >/dev/null 2>&1 || { echo "    เปิด bash ไม่ผ่าน จึงยังไม่เปลี่ยน shell"; return 1; }
+    grep -qxF "$BASH_BIN" /etc/shells || echo "$BASH_BIN" | sudo -n tee -a /etc/shells >/dev/null || return 1
+    sudo -n dscl . -create "/Users/$user" UserShell "$BASH_BIN" || return 1
+    echo "    เปลี่ยน shell หลักจาก $old เป็น bash มีผลกับ terminal ที่เปิดใหม่"
 }
 
 user_font() {
@@ -308,7 +337,8 @@ cmd_check() {
     stage
     for user in $(all_users); do
         out=$(as_user "$user" /bin/bash "$STAGE/mac-font.sh" check 2>&1 | grep '^FAIL' | sed 's/^FAIL  //' || true)
-        as_user "$user" grep -q 'oh-my-posh init' "/Users/$user/.zshrc" 2>/dev/null || out="$out"$'\n'"ยังไม่มี Oh My Posh ใน ~/.zshrc"
+        [ "$(user_login_shell "$user")" = "$BASH_BIN" ] || out="$out"$'\n'"shell หลักยังไม่ใช่ bash จาก Homebrew"
+        as_user "$user" grep -q 'oh-my-posh init' "/Users/$user/.bashrc" 2>/dev/null || out="$out"$'\n'"ยังไม่มี Oh My Posh ใน ~/.bashrc"
         as_user "$user" test -x "/Users/$user/.local/bin/dsh" 2>/dev/null || out="$out"$'\n'"ยังไม่มี dsh"
         [ ! -x "$PREFIX/opt/rustup/bin/rustup" ] || as_user "$user" /bin/sh -c 'cd && ls .rustup/toolchains/*/bin/rustc' >/dev/null 2>&1 || out="$out"$'\n'"ยังไม่มี Rust"
         in_group "$user" "$GROUP" || out="$out"$'\n'"ยังไม่อยู่ในกลุ่ม $GROUP จึงใช้โฟลเดอร์ร่วมไม่ได้"

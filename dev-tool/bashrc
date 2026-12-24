@@ -1,0 +1,11 @@
+
+# >>> mac-multiuser-setup
+# เครื่องมือจาก Homebrew ที่ผู้ดูแลลงไว้ ส่วนของที่แต่ละคนลงเองอยู่ใน home
+# ส่วนนี้ต้องอยู่บนสุดและห้ามพิมพ์ข้อความ เพราะ "ssh เครื่อง คำสั่ง" กับ scp ก็อ่านด้วย
+eval "$(/opt/homebrew/bin/brew shellenv bash)"
+export NPM_CONFIG_PREFIX="$HOME/.local"     # npm install -g ลง home แทน /opt/homebrew
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/go/bin:/opt/homebrew/opt/rustup/bin:$JAVA_HOME/bin:$PATH:$ANDROID_HOME/platform-tools:$HOME/.dotnet/tools"
+ulimit -n 65536 2>/dev/null || true         # ค่าเดิม 256 ทำให้ dev server ขึ้น too many open files
+# <<< mac-multiuser-setup

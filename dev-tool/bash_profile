@@ -1,0 +1,5 @@
+
+# >>> mac-multiuser-setup
+# terminal และ SSH อ่านไฟล์นี้ไฟล์เดียว จึงเรียก ~/.bashrc ต่อ เหมือน ~/.profile ของ Ubuntu
+if [ -r ~/.bashrc ]; then . ~/.bashrc; fi
+# <<< mac-multiuser-setup

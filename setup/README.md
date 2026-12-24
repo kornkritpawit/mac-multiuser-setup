@@ -86,14 +86,14 @@ cd mac-multiuser-setup-main/setup
 | ส่วน | สิ่งที่ตั้งให้ |
 |---|---|
 | โฟลเดอร์ร่วม | เพิ่มเข้ากลุ่ม `workspace` ให้ใช้ `/Users/Shared/workspace` ได้ ถ้ายังไม่มีโฟลเดอร์จะสร้างให้ อ่าน[ข้อควรรู้](../share-user/README.md#ข้อควรรู้)ก่อนวางไฟล์ |
-| shell | `~/.zprofile` จาก [`dev-tool/zprofile`](../dev-tool/zprofile) ให้เจอเครื่องมือของ Homebrew |
-| prompt | ธีม Oh My Posh และ `~/.zshrc` จาก [`terminal-setup`](../terminal-setup/README.md) |
+| shell | เปลี่ยน shell หลักเป็น bash จาก Homebrew แล้วตั้ง `~/.bash_profile` และ `~/.bashrc` จาก [`dev-tool`](../dev-tool/README.md#2-ตั้ง-shell-ผู้ใช้แต่ละคน) ให้เจอเครื่องมือของ Homebrew |
+| prompt | ธีม Oh My Posh, ble.sh และ alias จาก [`terminal-setup`](../terminal-setup/README.md) |
 | ฟอนต์ | `CaskaydiaMono Nerd Font` ใน Terminal, VS Code และ Ghostty |
 | Rust | `stable` พร้อม `clippy` และ `rustfmt` ใน home ของคนนั้น ราว 450 MB ถ้ามี toolchain อยู่แล้วจะไม่แตะ |
 | `dsh` | ลงใน home ของคนนั้น ราว 750 MB ต่อบัญชี ถ้ามีอยู่แล้วจะไม่เปลี่ยนรุ่น เจ้าของบัญชี[ใส่ gateway และ token เอง](../dsh/README.md#2-ตั้ง-gateway) |
 | RustDesk | ไม่ต้องตั้ง ดึงค่ากลางเองตอนล็อกอินหน้าจอ |
 
-`~/.zprofile` และ `~/.zshrc` ที่ตั้งไว้แล้วจะไม่ถูกแก้ แต่**ฟอนต์จะเปลี่ยน** จึงควรถามเจ้าของบัญชีเดิมก่อน คำสั่งนี้ไม่ได้ลง SSH key และไม่ได้เปิดสิทธิ์ SSH ให้
+`~/.bash_profile` และ `~/.bashrc` ที่ตั้งไว้แล้วจะไม่ถูกแก้ แต่**ฟอนต์และ shell หลักจะเปลี่ยน** ค่าใน `~/.zshrc` เดิมจะไม่ถูกใช้และไม่ย้ายมาให้ จึงควรถามเจ้าของบัญชีเดิมก่อน คำสั่งนี้ไม่ได้ลง SSH key และไม่ได้เปิดสิทธิ์ SSH ให้
 
 ## 4. ตรวจผล
 

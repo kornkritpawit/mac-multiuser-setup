@@ -20,6 +20,7 @@ SHARE=/Users/Shared/workspace
 SSH_GROUP=com.apple.access_ssh
 ACE="group:$GROUP allow list,add_file,search,add_subdirectory,delete_child,readattr,writeattr,readextattr,writeextattr,readsecurity,file_inherit,directory_inherit"
 BREW=/opt/homebrew
+LOGIN_SHELL=$BREW/bin/bash; [ -x "$LOGIN_SHELL" ] || LOGIN_SHELL=/bin/zsh     # ยังไม่มี Homebrew ใช้ค่าเริ่มต้นของ macOS ไปก่อน
 DRY=no
 
 die()  { echo "error: $*" >&2; exit 1; }
@@ -90,9 +91,9 @@ cmd_add() {
         info "สร้างบัญชี $user (ไม่ใช่ admin)"
         # รหัสสุ่มที่ไม่มีใครรู้ ถ้าไม่ตั้งเลย บัญชีจะมีรหัสผ่านว่าง
         if [ "$DRY" = yes ]; then
-            echo "+ sysadminctl -addUser $user -fullName ${name:-$user} -shell /bin/zsh -password <สุ่ม>"
+            echo "+ sysadminctl -addUser $user -fullName ${name:-$user} -shell $LOGIN_SHELL -password <สุ่ม>"
         else
-            sysadminctl -addUser "$user" -fullName "${name:-$user}" -shell /bin/zsh \
+            sysadminctl -addUser "$user" -fullName "${name:-$user}" -shell "$LOGIN_SHELL" \
                 -password "$(openssl rand -base64 33)" 2>&1 | sed 's/^/    /'
             user_exists "$user" || die "สร้างบัญชีไม่สำเร็จ"
         fi

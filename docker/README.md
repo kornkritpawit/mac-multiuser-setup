@@ -101,7 +101,7 @@ brew install colima docker docker-buildx docker-compose socat
 สร้างบัญชีและกลุ่ม **ห้ามให้ `dockerdev` เป็น admin หรือ SSH ได้** และอย่าเก็บความลับใน home ของบัญชีนี้
 
 ```bash
-sudo sysadminctl -addUser dockerdev -fullName "Docker daemon" -shell /bin/zsh -password "$(openssl rand -base64 33)"
+sudo sysadminctl -addUser dockerdev -fullName "Docker daemon" -shell /bin/bash -password "$(openssl rand -base64 33)"
 sudo createhomedir -c -u dockerdev
 sudo chmod 700 /Users/dockerdev
 sudo dscl . -create /Users/dockerdev IsHidden 1

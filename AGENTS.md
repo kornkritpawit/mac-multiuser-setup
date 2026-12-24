@@ -71,6 +71,15 @@ who | grep console
 
 เมื่อลงหรือถอนแอปในเครื่อง ให้แก้ [`setup/Brewfile`](setup/Brewfile) ให้ตรงกันด้วย
 
+### shell: ใช้ bash
+
+ทุกบัญชีใช้ bash จาก Homebrew (`/opt/homebrew/bin/bash`) ให้เหมือน Ubuntu, AlmaLinux และ Rocky ไม่ใช้ zsh ซึ่งเป็นค่าเริ่มต้นของ macOS
+
+- เขียนคำสั่ง คู่มือ และสคริปต์เป็น bash ค่าของผู้ใช้ใส่ใน `~/.bashrc` ไม่ใช่ `~/.zshrc` หรือ `~/.zprofile`
+- สคริปต์ที่ต้องรันก่อนมี Homebrew ใช้ `#!/bin/bash` ซึ่งเป็นรุ่น 3.2 จึงห้ามใช้ความสามารถใหม่ เช่น `declare -A` และ `mapfile`
+- คำสั่งใน macOS เป็นแบบ BSD แม้ใช้ bash เช่น `sed -i ''` ถ้าต้องการแบบ Linux ให้เรียก `gsed`, `gdate` หรือ `ggrep`
+- อย่าถอน `bash` ออกจาก Homebrew และก่อนเปลี่ยน shell ของใครให้ลอง `bash -lc true` ในบัญชีนั้นก่อน ไม่อย่างนั้นเขาอาจ login ไม่ได้
+
 ### เพิ่มผู้ใช้ใหม่
 
 1. รัน `sudo -n ./share-user/mac-user.sh add alice --key alice.pub` ซึ่งให้บัญชีใหม่ใช้โฟลเดอร์ร่วมได้ ตั้ง terminal, ฟอนต์ และลง Rust กับ `dsh` ให้ด้วย ใช้เวลาหลายนาที

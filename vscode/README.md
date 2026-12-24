@@ -15,8 +15,8 @@ brew install --cask visual-studio-code
 ถ้ามี `code` อยู่แล้ว คำสั่งนี้จะไม่แก้อะไร
 
 ```bash
-command -v code || echo 'path+=("/Applications/Visual Studio Code.app/Contents/Resources/app/bin")' >> ~/.zprofile
-source ~/.zprofile
+command -v code || echo 'export PATH="$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"' >> ~/.bashrc
+source ~/.bashrc
 ```
 
 ## 3. ลง extension (ผู้ใช้แต่ละคน)

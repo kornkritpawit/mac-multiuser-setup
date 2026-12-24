@@ -29,7 +29,8 @@ cask "antigravity-cli"
 
 # --- terminal ---
 brew "oh-my-posh"
-brew "zsh-autosuggestions"
+brew "bash"                   # shell หลักของทุกบัญชี
+brew "bash-completion@2"
 brew "vivid"
 
 # --- Git ---

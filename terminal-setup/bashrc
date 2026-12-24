@@ -1,0 +1,30 @@
+
+# >>> mac-multiuser-setup terminal
+if [[ $- == *i* ]]; then
+    # ble.sh ต้องโหลดก่อนตัวอื่น แล้ว attach ท้ายสุด
+    if [[ -r ~/.local/share/blesh/ble.sh ]]; then source ~/.local/share/blesh/ble.sh --noattach; fi
+
+    HISTSIZE=10000 HISTFILESIZE=20000 HISTCONTROL=ignoreboth
+    shopt -s histappend checkwinsize
+    if [[ -r /opt/homebrew/etc/profile.d/bash_completion.sh ]]; then source /opt/homebrew/etc/profile.d/bash_completion.sh; fi
+
+    # ls และ sed ของ GNU ให้เหมือน Linux ในสคริปต์ยังเป็นของ Mac
+    if command -v vivid >/dev/null; then LS_COLORS=$(vivid generate snazzy); export LS_COLORS; fi
+    if command -v gls  >/dev/null; then alias ls='gls --color=auto'; else alias ls='ls -G'; fi
+    if command -v gsed >/dev/null; then alias sed=gsed; fi
+    alias ll='ls -alF' la='ls -A' l='ls -CF' grep='grep --color=auto'
+    alias gs='git status' ga='git add' gc='git commit' gp='git push' gl='git log --oneline'
+
+    if command -v oh-my-posh >/dev/null; then
+        eval "$(oh-my-posh init bash --config ~/.config/oh-my-posh/paradox.omp.json)"
+    fi
+
+    if [[ ${BLE_VERSION-} ]]; then
+        bleopt complete_auto_complete=1    # เดาคำสั่งจาก history เป็นตัวจาง
+        bleopt complete_auto_menu=         # ไม่เปิดรายการเอง กด Tab ถ้าต้องการ
+        bleopt exec_errexit_mark=          # ธีมมีไอคอน error อยู่แล้ว
+        bleopt highlight_syntax= highlight_filename= highlight_variable=   # ปิดสีคำสั่งให้พิมพ์ลื่น
+        ble-attach
+    fi
+fi
+# <<< mac-multiuser-setup terminal
