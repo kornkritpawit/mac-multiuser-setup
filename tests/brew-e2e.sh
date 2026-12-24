@@ -44,10 +44,6 @@ ok "dev-tool ข้อ 2"       via "set -e; cd $R/dev-tool; $(block dev-tool 2)
 ok "dev-tool ข้อ 2 ซ้ำ"    via "set -e; cd $R/dev-tool; $(block dev-tool 2) [ \$(grep -c '>>> mac-multiuser' ~/.zprofile) = 1 ]"
 ok "dev-tool ข้อ 3"       via "set -e; $(block dev-tool 3)"
 ok "terminal ข้อ 2"       via "set -e; cd $R/terminal-setup; $(block terminal-setup 2)"
-awk '/^```zsh/{c=1;next} /^```/{c=0} c' terminal-setup/README.md > "$T/rc"
-ok "terminal ~/.zshrc"    via "cat >> ~/.zshrc <<'RC'
-$(cat "$T/rc")
-RC"
 ok "เห็นฟอนต์ที่ผู้ดูแลลง"   via "$R/font/mac-font.sh check | grep '^ok .*CaskaydiaMonoNF-Regular'"
 ok "terminal ข้อ 4"       via "set -e; $(block terminal-setup 4)"
 ok "autosuggestions ทำงาน" via '(( ${+widgets[autosuggest-accept]} )) && [[ -n $PROMPT ]]'

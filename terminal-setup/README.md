@@ -20,6 +20,8 @@ brew install oh-my-posh zsh-autosuggestions
 
 ## 2. ตั้งค่า (ผู้ใช้แต่ละคน)
 
+ผู้ดูแลทำข้อ 2 และ 3 แทนได้ด้วย [`mac-setup.sh user alice`](../setup/README.md#2-เพิ่มผู้ใช้ใหม่)
+
 บัญชีที่ยังไม่มี repo นี้ ให้ clone ก่อน
 
 ```text
@@ -34,13 +36,10 @@ mkdir -p ~/.config/oh-my-posh
 cp paradox.omp.json ~/.config/oh-my-posh/
 ```
 
-ใส่ล่างสุดของ `~/.zshrc` ถ้ายังไม่มีไฟล์นี้ให้สร้างใหม่
+แล้วต่อท้าย [`zshrc`](zshrc) ใน `~/.zshrc` ของตัวเอง
 
-```zsh
-HISTSIZE=10000
-SAVEHIST=20000
-eval "$(/opt/homebrew/bin/oh-my-posh init zsh --config "$HOME/.config/oh-my-posh/paradox.omp.json")"
-source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+```bash
+grep -q 'oh-my-posh init zsh' ~/.zshrc 2>/dev/null || cat zshrc >> ~/.zshrc
 ```
 
 เปิดหน้าต่าง terminal ใหม่ หรือรัน `exec zsh` แล้วกด `→` เพื่อรับข้อความที่เดาให้

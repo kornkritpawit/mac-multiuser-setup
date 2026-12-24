@@ -14,6 +14,7 @@
 set -euo pipefail
 export LC_ALL=C PATH=/usr/bin:/bin:/usr/sbin:/sbin
 
+HERE=$(cd "$(dirname "$0")" && pwd -P)
 GROUP=workspace
 SHARE=/Users/Shared/workspace
 SSH_GROUP=com.apple.access_ssh
@@ -77,7 +78,7 @@ cmd_add() {
     ssh-keygen -lf "$key" >/dev/null 2>&1 || die "$key ไม่ใช่ SSH public key"
     group_exists "$GROUP" || [ "$DRY" = yes ] || die "ยังไม่มีกลุ่ม $GROUP ให้รัน init ก่อน"
 
-    local home="/Users/$user"
+    local home="/Users/$user" created=no
     if user_exists "$user"; then
         [ "$(user_uid "$user")" -ge 501 ] || die "$user เป็นบัญชีของระบบ"
         ! in_group "$user" admin || die "$user เป็น admin สคริปต์นี้ใช้กับผู้ใช้ทั่วไปเท่านั้น"
@@ -85,6 +86,7 @@ cmd_add() {
         info "มีบัญชี $user แล้ว ตั้งค่าส่วนที่เหลือต่อ"
     else
         [ ! -e "$home" ] || die "มี $home ค้างอยู่ ตรวจและย้ายออกก่อน"
+        created=yes
         info "สร้างบัญชี $user (ไม่ใช่ admin)"
         # รหัสสุ่มที่ไม่มีใครรู้ ถ้าไม่ตั้งเลย บัญชีจะมีรหัสผ่านว่าง
         if [ "$DRY" = yes ]; then
@@ -122,6 +124,11 @@ cmd_add() {
         run dseditgroup -o edit -a "$user" -t user "$SSH_GROUP"
     else
         info "ไม่มีกลุ่ม $SSH_GROUP แปลว่า Remote Login ไม่ได้จำกัดผู้ใช้"
+    fi
+    # เฉพาะบัญชีที่เพิ่งสร้าง เพื่อไม่ให้ทับฟอนต์ที่ผู้ใช้เดิมเลือกเอง
+    if [ "$created" = yes ]; then
+        info "ตั้ง terminal, ฟอนต์ และลง dsh"
+        run "$HERE/../setup/mac-setup.sh" user "$user" || info "ตั้งไม่ครบ แต่บัญชีใช้ได้แล้ว ลองใหม่ด้วย setup/mac-setup.sh user $user"
     fi
     info "เสร็จ ให้ $user ลอง: ssh $user@$(hostname)"
 }

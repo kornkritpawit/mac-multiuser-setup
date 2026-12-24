@@ -54,7 +54,7 @@ sudo pmset -a sleep 0 autorestart 1         # ไม่หลับ และเ
 sudo ./mac-user.sh add alice --key alice.pub --name "Alice"
 ```
 
-สคริปต์สร้างบัญชีที่ไม่ใช่ admin, ตั้ง home เป็น `700`, ลง key และเพิ่มเข้ากลุ่ม `workspace` รันซ้ำกับบัญชีเดิมได้
+สคริปต์สร้างบัญชีที่ไม่ใช่ admin, ตั้ง home เป็น `700`, ลง key และเพิ่มเข้ากลุ่ม `workspace` บัญชีที่เพิ่งสร้างจะได้ [shell, prompt, ฟอนต์ terminal และ `dsh`](../setup/README.md#2-เพิ่มผู้ใช้ใหม่) ด้วย การลง `dsh` ใช้เวลาหลายนาที รันซ้ำกับบัญชีเดิมได้
 
 บัญชีได้รหัสผ่านสุ่มที่ไม่มีใครรู้ จึงเข้าได้ทาง SSH key อย่างเดียว ถ้าต้อง login ที่หน้าจอ ให้ตั้งรหัสด้วย `sudo passwd alice`
 

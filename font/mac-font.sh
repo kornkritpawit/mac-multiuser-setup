@@ -2,7 +2,9 @@
 # ลงฟอนต์ชุดเดียวกับ window-dev-tool-installer และตั้งให้แอป terminal ใช้ (ใช้ได้กับ bash 3.2 ที่ติดมากับ macOS)
 #
 #   mac-font.sh install [--user]   ลงให้ทุกบัญชีใน /Library/Fonts (บัญชี admin) หรือ --user ลงเฉพาะบัญชีเรา
-#   mac-font.sh terminal           ตั้งฟอนต์ใน Terminal, VS Code และ Ghostty ของบัญชีเรา
+#   mac-font.sh terminal [--no-prompt]
+#                                  ตั้งฟอนต์ใน Terminal, VS Code และ Ghostty ของบัญชีเรา
+#                                  --no-prompt ไม่ขอสิทธิ์คุม Terminal ถ้าเปิด Terminal อยู่จะไม่ตั้งให้
 #   mac-font.sh check              ดูว่าลงครบไหม และแต่ละแอปใช้ฟอนต์อะไร
 #
 # รันซ้ำได้ ไม่ต้องใส่ sudo
@@ -39,13 +41,13 @@ function run([name]) {
 JS
 }
 
-# ฟอนต์ของโปรไฟล์เริ่มต้น อ่านจากไฟล์ตั้งค่า จึงไม่ต้องขอสิทธิ์ควบคุม Terminal
+# ฟอนต์ของโปรไฟล์เริ่มต้น (หรือโปรไฟล์ในคีย์ที่ระบุ) อ่านจากไฟล์ตั้งค่า จึงไม่ต้องขอสิทธิ์ควบคุม Terminal
 terminal_font() {
-    js 2>/dev/null <<'JS' || true
+    js "${1:-Default Window Settings}" 2>/dev/null <<'JS' || true
 ObjC.import('Foundation')
-function run() {
+function run([key]) {
     const prefs = $.NSUserDefaults.alloc.initWithSuiteName('com.apple.Terminal')
-    const profile = prefs.dictionaryForKey('Window Settings').objectForKey(prefs.stringForKey('Default Window Settings'))
+    const profile = prefs.dictionaryForKey('Window Settings').objectForKey(prefs.stringForKey(key))
     const font = $.NSPropertyListSerialization.propertyListWithDataOptionsFormatError(profile.objectForKey('Font'), 0, null, null)
     return ObjC.deepUnwrap(font.objectForKey('$objects')).find(o => typeof o === 'string' && o !== '$null')
 }
@@ -67,7 +69,54 @@ ghostty_config() {
 
 ghostty_font() { "$GHOSTTY" +show-config | awk -F ' = ' '$1 == "font-family" && !seen++ {print $2}'; }
 
+# เขียนลงไฟล์ตั้งค่าตรงๆ ไม่ต้องขอสิทธิ์และไม่ต้องล็อกอินหน้าจอ ใช้ได้เฉพาะตอนที่ไม่ได้เปิด Terminal
+# เพราะ Terminal ที่เปิดอยู่จะเขียนค่าเดิมทับ บัญชีใหม่ยังไม่มีโปรไฟล์ จึงเริ่มจากชุดที่ติดมากับแอป
+write_terminal() {
+    js "$PS_NAME" "/System/Applications/Utilities/Terminal.app/Contents/Resources/Initial Settings" <<'JS'
+ObjC.import('AppKit')
+function run([fontName, builtin]) {
+    const load = file => $.NSDictionary.dictionaryWithContentsOfFile(`${builtin}/${file}`)
+    const prefs = $.NSUserDefaults.alloc.initWithSuiteName('com.apple.Terminal')
+    const profiles = $.NSMutableDictionary.alloc.init
+    const saved = prefs.dictionaryForKey('Window Settings')
+    if (!saved.isNil()) profiles.addEntriesFromDictionary(saved)
+    for (const key of ['Default Window Settings', 'Startup Window Settings']) {
+        let name = prefs.stringForKey(key)
+        if (name.isNil()) name = load('settings.plist').objectForKey('Default Settings')
+        const profile = $.NSMutableDictionary.alloc.init
+        const old = profiles.objectForKey(name)
+        const source = old.isNil() ? load(`${ObjC.unwrap(name)}.terminal`) : old
+        if (source.isNil()) throw new Error(`ไม่พบโปรไฟล์ ${ObjC.unwrap(name)}`)
+        profile.addEntriesFromDictionary(source)
+        let size = 12
+        const data = profile.objectForKey('Font')
+        if (!data.isNil()) {
+            const font = $.NSKeyedUnarchiver.unarchivedObjectOfClassFromDataError($.NSFont.class, data, null)
+            if (!font.isNil()) size = font.pointSize
+        }
+        const font = $.NSFont.fontWithNameSize(fontName, size)
+        profile.setObjectForKey($.NSKeyedArchiver.archivedDataWithRootObjectRequiringSecureCodingError(font, true, null), 'Font')
+        profile.setObjectForKey('Window Settings', 'type')
+        profiles.setObjectForKey(profile, name)
+        prefs.setObjectForKey(name, key)
+    }
+    prefs.setObjectForKey(profiles, 'Window Settings')
+    prefs.synchronize
+}
+JS
+}
+
 set_terminal() {
+    if [ "$(terminal_font)" = "$PS_NAME" ] && [ "$(terminal_font 'Startup Window Settings')" = "$PS_NAME" ]; then
+        info "Terminal: ใช้ฟอนต์นี้อยู่แล้ว"; return
+    fi
+    if ! pgrep -qx -u "$(id -u)" Terminal; then
+        info "Terminal: เขียนลงโปรไฟล์เริ่มต้น"
+        write_terminal >/dev/null; return
+    fi
+    if [ "${1:-}" = --no-prompt ]; then
+        echo "Terminal เปิดอยู่ จึงยังไม่ได้ตั้ง ปิด Terminal แล้วรันใหม่" >&2; return
+    fi
     info "Terminal: ถ้า macOS ถามว่าให้ควบคุม Terminal ได้ไหม ให้กด Allow"
     # ปกติ AppleScript รอแค่ 2 นาที ซึ่งอาจหมดก่อนมีคนกด Allow
     osascript - "$PS_NAME" >/dev/null <<'AS' && return
@@ -148,11 +197,12 @@ cmd_install() {
 }
 
 cmd_terminal() {
+    case ${1:-} in ""|--no-prompt) ;; *) die "ไม่รู้จักตัวเลือก: $1" ;; esac
     [ -n "$(font_path "$PS_NAME")" ] || die "ยังไม่มีฟอนต์ $FAMILY ให้รัน install ก่อน"
     TMP=$(mktemp -d)
     [ ! -d "$VSCODE_APP" ] || set_vscode
     [ ! -x "$GHOSTTY" ] || set_ghostty
-    set_terminal     # ไว้ท้ายสุด เพราะครั้งแรกอาจต้องรอให้กดอนุญาต
+    set_terminal "${1:-}"     # ไว้ท้ายสุด เพราะครั้งแรกอาจต้องรอให้กดอนุญาต
     echo
     cmd_check
 }
@@ -175,12 +225,12 @@ cmd_check() {
     [ "$problems" -eq 0 ] || { echo; echo "พบ $problems เรื่องที่ควรแก้"; return 1; }
 }
 
-usage() { sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; }
 
 cmd=${1:-help}; [ $# -eq 0 ] || shift
 case $cmd in
     install)  cmd_install "$@" ;;
-    terminal) cmd_terminal ;;
+    terminal) cmd_terminal "$@" ;;
     check)    cmd_check ;;
     help|-h|--help) usage ;;
     *) usage >&2; exit 1 ;;

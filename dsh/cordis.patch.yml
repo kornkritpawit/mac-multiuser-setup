@@ -1,0 +1,32 @@
+# ตัวอย่างสำหรับ ~/.dsh/profiles/acp/cordis.patch.yml แก้ baseURL ก่อนใช้ อย่าใส่ token ในไฟล์นี้
+- id: llm-pi-ai
+  config:
+    providers:
+      my-gateway:
+        displayName: My Gateway
+        api: anthropic-messages
+        baseURL: https://llm-gateway.example.com
+        apiKeyEnv: LLM_GATEWAY_API_KEY
+        reasoning: max
+        streamIdleTimeoutMs: 3000000
+        models:
+          - id: deepseek-v4-flash
+            # input: [text, image]     # เปิดบรรทัดนี้ถ้า gateway รับรูปได้
+            contextWindow: 350000      # เพดาน input ที่ gateway รับจริง
+            maxTokens: 128000          # output สูงสุดต่อครั้ง
+            reasoningEfforts:
+              low: low
+              high: high
+              xhigh: xhigh
+              max: max
+            compat:
+              forceAdaptiveThinking: true
+- id: agent-default-model
+  config:
+    provider: my-gateway
+    model: deepseek-v4-flash
+    reasoningEffort: max
+- id: acp
+  config:
+    provider: my-gateway
+    model: deepseek-v4-flash

@@ -1,0 +1,267 @@
+#!/bin/bash
+# ตั้ง Mac เครื่องใหม่ให้เหมือนเครื่องนี้ และตั้ง terminal ให้ผู้ใช้ใหม่ (ใช้ได้กับ bash 3.2 ที่ติดมากับ macOS)
+#
+#   mac-setup.sh machine         ลง Homebrew, แอป และฟอนต์ ตั้งเครื่องไม่ให้หลับ ตั้ง RustDesk แล้วทำ user ให้บัญชีเรา
+#   mac-setup.sh user USER       ตั้ง shell, prompt และฟอนต์ terminal แล้วลง dsh ให้ USER
+#   mac-setup.sh save-rustdesk   เก็บค่าเซิร์ฟเวอร์ RustDesk ของเครื่องนี้ลง rustdesk.conf ไว้ใช้กับเครื่องใหม่
+#   mac-setup.sh check           ดูว่าขาดอะไร ทั้งเครื่องและทุกบัญชี (อ่านอย่างเดียว)
+#
+# รันซ้ำได้ ใช้บัญชี admin ที่ sudo ไม่ถามรหัสผ่าน และไม่ต้องใส่ sudo ข้างหน้า
+# ใส่ --dry-run ไว้หน้าคำสั่ง เพื่อดูว่าจะทำอะไรโดยไม่แก้เครื่อง
+set -euo pipefail
+export LC_ALL=C PATH=/usr/bin:/bin:/usr/sbin:/sbin HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ENV_HINTS=1
+
+HERE=$(cd "$(dirname "$0")" && pwd -P)
+REPO=${HERE%/*}
+PREFIX=/opt/homebrew
+FONT_FILE=/Library/Fonts/CaskaydiaMonoNerdFont-Regular.ttf
+RD=/Applications/RustDesk.app/Contents/MacOS/RustDesk
+RD_CONF="$HERE/rustdesk.conf"        # .gitignore กัน *.conf ไว้แล้ว
+RD_KEYS="custom-rendezvous-server relay-server api-server key verification-method"
+DSH_VERSION=0.3.0-rc.4               # ให้ตรงกับ dsh/README.md
+ME=$(id -un)
+DRY=no
+TODO=""
+STAGE=""
+trap '[ -z "$STAGE" ] || rm -rf "$STAGE"' EXIT
+
+die()  { echo "error: $*" >&2; exit 1; }
+info() { echo "==> $*"; }
+todo() { TODO="$TODO  - $*"$'\n'; }
+run()  { if [ "$DRY" = yes ]; then printf '+'; printf ' %q' "$@"; echo; else "$@"; fi; }
+
+need_sudo() { sudo -n true 2>/dev/null || die "sudo ยังถามรหัสผ่าน ตั้งตาม AGENTS.md ข้อ 1 ก่อน"; }
+user_uid()  { dscl . -read "/Users/$1" UniqueID 2>/dev/null | awk '{print $2}'; }
+all_users() { dscl . -list /Users UniqueID | awk '$2 >= 501 && $2 < 60000 {print $1}'; }
+# ออกจากโฟลเดอร์ปัจจุบันก่อน เพราะผู้ใช้คนอื่นเปิด home ของเราไม่ได้
+as_user()   { local u=$1; shift; if [ "$u" = "$ME" ]; then (cd / && "$@"); else (cd / && sudo -n -H -u "$u" "$@"); fi; }
+
+# ผู้ใช้คนอื่นอ่าน repo ใน home ของเราไม่ได้ จึงวางสำเนาไฟล์ที่ต้องใช้ไว้ให้ชั่วคราว
+stage() {
+    [ -z "$STAGE" ] || return 0
+    STAGE=$(mktemp -d /private/tmp/mac-setup.XXXXXX)
+    cp "$REPO/font/mac-font.sh" "$REPO/dev-tool/zprofile" "$REPO/terminal-setup/zshrc" "$REPO/terminal-setup/paradox.omp.json" "$STAGE/"
+    chmod 755 "$STAGE" "$STAGE/mac-font.sh"
+    chmod 644 "$STAGE/zprofile" "$STAGE/zshrc" "$STAGE/paradox.omp.json"
+}
+
+# ---------- Homebrew และแอป ----------
+
+# Homebrew มีเจ้าของได้บัญชีเดียว ถ้าไม่ใช่เรา ให้รันในนามเจ้าของ ไม่อย่างนั้นสิทธิ์ของไฟล์จะปนกัน
+brew_run() { as_user "$(stat -f %Su "$PREFIX")" env HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ENV_HINTS=1 "$PREFIX/bin/brew" "$@"; }
+
+# บรรทัดใน Brewfile ที่ยังไม่ได้ลง
+missing_lines() {
+    local line name
+    while IFS= read -r line; do
+        case $line in
+            brew\ *|cask\ *) name=${line#*\"}; name=${name%%\"*} ;;
+            *) continue ;;
+        esac
+        case $line in
+            *"# app: "*) [ ! -d "/Applications/${line##*# app: }.app" ] || continue ;;
+            brew\ *)     [ ! -d "$PREFIX/Cellar/$name" ] || continue ;;
+            cask\ *)     [ ! -d "$PREFIX/Caskroom/$name" ] || continue ;;
+        esac
+        echo "$line"
+    done < "$HERE/Brewfile"
+}
+
+missing_manual() {
+    local line name
+    while IFS= read -r line; do
+        case $line in "# manual: "*) line=${line#"# manual: "}; name=${line%% | *} ;; *) continue ;; esac
+        [ -d "/Applications/$name.app" ] || echo "$name (${line#* | })"
+    done < "$HERE/Brewfile"
+}
+
+setup_brew() {
+    if [ ! -x "$PREFIX/bin/brew" ]; then
+        info "ลง Homebrew"
+        if [ "$DRY" = yes ]; then echo "+ ตัวติดตั้งจาก https://brew.sh"
+        else NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; fi
+    fi
+    local lines line; lines=$(missing_lines)
+    if [ -z "$lines" ]; then
+        info "แอปและเครื่องมือใน Brewfile ครบแล้ว"
+    else
+        info "จะลง $(echo "$lines" | wc -l | tr -d ' ') รายการ"
+        echo "$lines" | sed 's/^/    /'
+        if [ "$DRY" = no ]; then
+            stage
+            echo "$lines" > "$STAGE/Brewfile"; chmod 644 "$STAGE/Brewfile"
+            brew_run bundle install --no-upgrade --file "$STAGE/Brewfile" || todo "มีบางตัวลงไม่สำเร็จ ดูข้อความข้างบน แล้วรัน machine ใหม่"
+        fi
+    fi
+    while IFS= read -r line; do [ -z "$line" ] || todo "ลงเอง: $line"; done <<< "$(missing_manual)"
+}
+
+# ---------- RustDesk ----------
+
+# บางตัวเลือกที่ RustDesk ไม่รู้จักจะเปิดหน้าต่างแอปค้างไว้ จึงจำกัดเวลา
+rd_option() { sudo -n perl -e 'alarm 10; exec @ARGV' "$RD" --option "$@" 2>/dev/null | tr -d '\r\n'; }
+rd_service() { [ -f /Library/LaunchDaemons/com.carriez.RustDesk_service.plist ] && [ -f /Library/LaunchAgents/com.carriez.RustDesk_server.plist ]; }
+# จำนวนสิทธิ์ที่เปิดแล้ว ต้องได้ 2 หรือ ? ถ้า terminal นี้ไม่มีสิทธิ์อ่าน
+rd_permissions() {
+    sudo -n sqlite3 "file:/Library/Application Support/com.apple.TCC/TCC.db?mode=ro" \
+        "select count(*) from access where client='com.carriez.rustdesk' and auth_value=2 and service in ('kTCCServiceScreenCapture','kTCCServiceAccessibility')" 2>/dev/null || echo '?'
+}
+
+setup_rustdesk() {
+    local line key value
+    [ -x "$RD" ] || { todo "ยังไม่มี RustDesk"; return 0; }
+    if ! rd_service; then
+        todo "RustDesk: เปิดแอปแล้วกดติดตั้ง service จากนั้นรัน machine ใหม่"
+    elif [ ! -f "$RD_CONF" ]; then
+        info "RustDesk: ไม่มี rustdesk.conf จึงไม่เปลี่ยนค่าเซิร์ฟเวอร์"
+    else
+        # แยกที่ = ตัวแรกเอง เพราะ IFS='=' จะตัด = ท้าย key ทิ้ง
+        while IFS= read -r line; do
+            key=${line%%=*} value=${line#*=}
+            case " $RD_KEYS " in *" $key "*) ;; *) continue ;; esac
+            [ "$(rd_option "$key")" != "$value" ] || continue
+            info "RustDesk: ตั้ง $key"
+            [ "$DRY" = no ] || continue
+            rd_option "$key" "$value" >/dev/null
+            [ "$(rd_option "$key")" = "$value" ] || todo "RustDesk: ตั้ง $key ไม่สำเร็จ ให้ตั้งในแอป"
+        done < "$RD_CONF"
+        info "RustDesk: ตรวจค่าเซิร์ฟเวอร์แล้ว"
+    fi
+    case $(rd_permissions) in
+        2) ;;
+        *) todo "RustDesk: เปิด Screen Recording และ Accessibility ใน System Settings → Privacy & Security" ;;
+    esac
+}
+
+cmd_save_rustdesk() {
+    local key value
+    need_sudo
+    [ -x "$RD" ] || die "เครื่องนี้ไม่มี RustDesk"
+    (umask 077; : > "$RD_CONF")
+    for key in $RD_KEYS; do
+        value=$(rd_option "$key")
+        [ -z "$value" ] || echo "$key=$value" >> "$RD_CONF"
+    done
+    info "เก็บ $(grep -c = "$RD_CONF") ค่าไว้ที่ $RD_CONF ไม่มีรหัสผ่าน และ git ไม่เก็บไฟล์นี้"
+}
+
+# ---------- ผู้ใช้ ----------
+
+cmd_user() {
+    local user=${1:-} failed=""
+    [ -n "$user" ] || die "วิธีใช้: user USER"
+    need_sudo
+    [[ $user =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ ]] && [ "$(user_uid "$user")" -ge 501 ] 2>/dev/null || die "ไม่มีผู้ใช้ $user"
+    if [ "$DRY" = yes ]; then echo "+ ตั้ง shell, prompt และฟอนต์ terminal แล้วลง dsh ให้ $user"; return 0; fi
+    stage
+    user_shell "$user" || failed="$failed shell"
+    user_font "$user"  || failed="$failed ฟอนต์"
+    user_dsh "$user"   || failed="$failed dsh"
+    [ -z "$failed" ] || { echo "$user: ยังไม่สำเร็จ:$failed" >&2; return 1; }
+}
+
+user_shell() {
+    local user=$1
+    info "$user: shell และ prompt"
+    as_user "$user" /bin/bash -s -- "$STAGE" "$PREFIX" <<'SH'
+set -eu
+stage=$1 prefix=$2; cd ~
+add() {   # ไฟล์, ข้อความที่แปลว่ามีแล้ว, ไฟล์ที่จะต่อท้าย
+    if grep -q "$2" "$1" 2>/dev/null; then echo "    ~/$1 มีอยู่แล้ว"
+    else cat "$3" >> "$1"; echo "    เพิ่มใน ~/$1"; fi
+}
+if [ -x "$prefix/bin/brew" ]; then add .zprofile 'brew shellenv' "$stage/zprofile"; else echo "    ยังไม่มี Homebrew ข้าม ~/.zprofile"; fi
+if [ -x "$prefix/bin/oh-my-posh" ] && [ -f "$prefix/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]; then
+    mkdir -p .config/oh-my-posh
+    [ -f .config/oh-my-posh/paradox.omp.json ] || cp "$stage/paradox.omp.json" .config/oh-my-posh/
+    add .zshrc 'oh-my-posh init zsh' "$stage/zshrc"
+else
+    echo "    ยังไม่มี Oh My Posh ข้าม ~/.zshrc"
+fi
+SH
+}
+
+user_font() {
+    local user=$1 mode=--no-prompt
+    if [ ! -f "$FONT_FILE" ]; then
+        info "$user: ยังไม่มีฟอนต์ใน /Library/Fonts ข้ามการตั้งฟอนต์"; return 0
+    fi
+    info "$user: ฟอนต์ terminal"
+    [ "$user" != "$ME" ] || mode=""      # บัญชีเราเอง กด Allow ได้
+    as_user "$user" /bin/bash "$STAGE/mac-font.sh" terminal $mode 2>&1 | sed 's/^/    /'
+}
+
+# ลงใน home ของแต่ละคน ไม่แตะรุ่นที่มีอยู่แล้ว ส่วน gateway และ token เจ้าของบัญชีใส่เองตาม dsh/README.md
+user_dsh() {
+    local user=$1
+    info "$user: dsh"
+    # </dev/null กันไม่ให้ npm กับ dsh อ่านสคริปต์ที่ส่งเข้ามาทาง stdin
+    as_user "$user" /bin/bash -s -- "$PREFIX" "$DSH_VERSION" <<'SH'
+set -eu
+prefix=$1 version=$2; cd ~
+export PATH="$prefix/bin:$PATH"
+if [ ! -x "$prefix/bin/npm" ]; then echo "    ยังไม่มี Node.js ข้าม dsh"; exit 0; fi
+have=$(.local/bin/dsh --version 2>/dev/null </dev/null || true)
+if [ -n "$have" ]; then echo "    มีรุ่น $have อยู่แล้ว"; exit 0; fi
+echo "    กำลังลงรุ่น $version ใช้พื้นที่ราว 750 MB และเวลาหลายนาที"
+npm install -g --prefix "$HOME/.local" --no-audit --no-fund --loglevel=error "@deepseek-ai/dsh@$version" </dev/null
+echo "    ลงแล้ว รุ่น $(.local/bin/dsh --version </dev/null)"
+SH
+}
+
+# ---------- ทั้งเครื่อง ----------
+
+cmd_machine() {
+    [ "$(id -u)" -ne 0 ] || die "ไม่ต้องใส่ sudo ข้างหน้า Homebrew ไม่ยอมให้ root ลง"
+    dseditgroup -o checkmember -m "$ME" admin >/dev/null || die "$ME ไม่ใช่ admin"
+    need_sudo
+    setup_brew
+    info "ฟอนต์"
+    run "$REPO/font/mac-font.sh" install
+    info "ไม่ให้เครื่องหลับ และเปิดเองหลังไฟดับ"
+    run sudo -n pmset -a sleep 0 autorestart 1
+    setup_rustdesk
+    cmd_user "$ME" || todo "บัญชี $ME ยังตั้งไม่ครบ ดูข้อความข้างบน แล้วรัน machine ใหม่"
+    echo
+    if [ -n "$TODO" ]; then echo "ยังต้องทำเอง"; printf '%s' "$TODO"; else info "ครบแล้ว"; fi
+}
+
+cmd_check() {
+    local problems=0 line user out
+    ok()  { echo "ok    $*"; }
+    bad() { echo "FAIL  $*"; problems=$((problems + 1)); }
+    need_sudo
+    if [ -x "$PREFIX/bin/brew" ]; then ok "Homebrew เป็นของ $(stat -f %Su "$PREFIX")"; else bad "ยังไม่มี Homebrew"; fi
+    line=$(missing_lines; missing_manual)
+    if [ -z "$line" ]; then ok "แอปและเครื่องมือครบตาม Brewfile"; else bad "ยังไม่ได้ลง"; echo "$line" | sed 's/^/        /'; fi
+    if [ -f "$FONT_FILE" ]; then ok "ฟอนต์อยู่ใน /Library/Fonts"; else bad "ยังไม่มีฟอนต์ใน /Library/Fonts"; fi
+    if [ "$(pmset -g custom | awk '$1 == "sleep" {print $2}' | sort -u)" = 0 ]; then ok "เครื่องไม่หลับเอง"; else bad "เครื่องยังหลับเองได้"; fi
+    if rd_service; then ok "RustDesk service ลงแล้ว"; else bad "RustDesk service ยังไม่ได้ลง"; fi
+    case $(rd_permissions) in
+        2)   ok "RustDesk มี Screen Recording และ Accessibility" ;;
+        \?)  echo "-     อ่านสิทธิ์ของ RustDesk ไม่ได้ ดูที่ System Settings → Privacy & Security" ;;
+        *)   bad "RustDesk ยังไม่มี Screen Recording หรือ Accessibility" ;;
+    esac
+    stage
+    for user in $(all_users); do
+        out=$(as_user "$user" /bin/bash "$STAGE/mac-font.sh" check 2>&1 | grep '^FAIL' | sed 's/^FAIL  //' || true)
+        as_user "$user" grep -q 'oh-my-posh init' "/Users/$user/.zshrc" 2>/dev/null || out="$out"$'\n'"ยังไม่มี Oh My Posh ใน ~/.zshrc"
+        as_user "$user" test -x "/Users/$user/.local/bin/dsh" 2>/dev/null || out="$out"$'\n'"ยังไม่มี dsh"
+        if [ -z "$out" ]; then ok "$user: terminal และ dsh ครบ"
+        else bad "$user: แก้ด้วย mac-setup.sh user $user"; echo "$out" | sed '/^$/d; s/^/        /'; fi
+    done
+    [ "$problems" -eq 0 ] || { echo; echo "พบ $problems เรื่องที่ควรแก้"; return 1; }
+}
+
+usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; }
+
+if [ "${1:-}" = --dry-run ]; then DRY=yes; shift; fi
+cmd=${1:-help}; [ $# -eq 0 ] || shift
+case $cmd in
+    machine)       cmd_machine ;;
+    user)          cmd_user "$@" ;;
+    save-rustdesk) cmd_save_rustdesk ;;
+    check)         cmd_check ;;
+    help|-h|--help) usage ;;
+    *) usage >&2; exit 1 ;;
+esac

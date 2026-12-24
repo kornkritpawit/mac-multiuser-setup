@@ -1,0 +1,80 @@
+# ทุกอย่างที่ลงบน Mac เครื่องนี้ สำรวจเมื่อ 2026-12-24 ใช้กับ ./mac-setup.sh machine
+# ไม่ใช้ตัวไหน ใส่ # หน้าบรรทัดนั้น ถ้าลงอะไรเพิ่มในเครื่อง ให้เพิ่มที่นี่ด้วย
+#
+# "# app: ชื่อ"     สคริปต์ข้ามให้ถ้ามีแอปนี้ใน /Applications แล้ว ไม่ว่าลงมาทางไหน
+# "# manual: ชื่อ"  ไม่มีใน Homebrew ต้องลงเอง
+
+# --- แอป ---
+cask "google-chrome"          # app: Google Chrome
+cask "visual-studio-code"     # app: Visual Studio Code
+cask "rustdesk"               # app: RustDesk
+cask "ghostty"                # app: Ghostty
+cask "iterm2"                 # app: iTerm
+cask "karabiner-elements"     # app: Karabiner-Elements
+cask "showyedge"              # app: ShowyEdge
+# manual: Xcode | App Store แล้วทำตาม ios-build/README.md
+# manual: WireGuard | App Store
+# manual: RUS PDF Editor | เว็บผู้พัฒนา
+
+# --- AI ---
+cask "chatgpt"                # app: ChatGPT
+cask "claude"                 # app: Claude
+cask "deepseek-harness"       # app: DeepSeek Harness
+cask "claude-code"
+cask "copilot-cli"
+cask "antigravity-cli"
+# manual: Orca | github.com/stablyai/orca อย่าใช้ cask "orca" เพราะเป็นคนละโปรแกรม
+
+# --- terminal ---
+brew "oh-my-posh"
+brew "zsh-autosuggestions"
+brew "vivid"
+
+# --- Git ---
+brew "gh"
+brew "glab"
+brew "git-lfs"
+
+# --- ภาษาและเครื่องมือพัฒนา ---
+brew "node"
+brew "node@24"
+brew "pnpm"
+brew "bun"
+brew "fallow"
+brew "uv"
+brew "rustup"
+brew "go"
+brew "dotnet"
+
+# --- iOS และ Android ---
+brew "cocoapods"
+brew "fastlane"
+brew "openjdk@21"
+cask "android-cli"
+
+# --- เครื่องมือ build ---
+brew "automake"
+brew "binutils"
+brew "bison"
+brew "ccache"
+brew "cmake"
+brew "flex"
+brew "gcc"
+brew "libtool"
+brew "llvm"
+brew "make"
+brew "meson"
+brew "nasm"
+brew "pkgconf"
+
+# --- เครื่องมือทั่วไป ---
+brew "coreutils"
+brew "findutils"
+brew "gawk"
+brew "gnu-sed"
+brew "gnu-tar"
+brew "gnu-which"
+brew "grep"
+brew "rclone"
+brew "wget"
+brew "wireguard-tools"

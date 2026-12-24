@@ -8,6 +8,7 @@
 
 | ลำดับ | คู่มือ | ได้อะไร |
 |---|---|---|
+| 0 | [ตั้งเครื่องใหม่](setup/README.md) | Homebrew, แอปทั้งชุด, ฟอนต์, RustDesk และ terminal ด้วย `mac-setup.sh` |
 | 1 | [เพิ่มผู้ใช้](share-user/README.md) | บัญชี, SSH key และโฟลเดอร์ร่วม ด้วย `mac-user.sh` |
 | 2 | [เครื่องมือนักพัฒนา](dev-tool/README.md) | Node.js, Python, .NET, Rust, Android, Go, gh และ glab ผู้ดูแลลงผ่าน Homebrew ครั้งเดียว |
 | เลือกใช้ | [รันโปรแกรมค้างไว้](service/README.md) | launchd แทน systemd |
@@ -17,7 +18,9 @@
 | เลือกใช้ | [WireGuard](wireguard/README.md) | เปิด VPN ครั้งเดียว ทุกบัญชีใช้ได้ และเปิดเองตอนบูต |
 | เลือกใช้ | [Build แอป iOS](ios-build/README.md) | ผู้ดูแลลง Xcode และ iOS Simulator ครั้งเดียว ใช้ร่วมกันทั้งเครื่อง |
 | เลือกใช้ | [เข้าหน้าจอจากระยะไกล](screen-sharing/README.md) | Screen Sharing ที่แต่ละคนเข้าจอของตัวเอง |
+| เลือกใช้ | [RustDesk](rustdesk/README.md) | ตั้งครั้งเดียวใช้ได้ทุกบัญชี ต่อเข้าหน้าจอที่ใช้อยู่ได้จากทุกระบบ |
 | เลือกใช้ | [Orca](orca/README.md) | ต่อ Orca จากคอมพิวเตอร์มาทำงานบน Mac นี้ และทำต่อบนมือถือ |
+| เลือกใช้ | [DeepSeek Harness](dsh/README.md) | คำสั่ง `dsh` สำหรับแชตใน Orca และ terminal ต่อผ่าน LLM gateway ได้ |
 
 ก่อนให้สิทธิ์ใคร อ่าน [สิทธิ์ที่เท่ากับ root](share-user/README.md#สิทธิ์ที่เท่ากับ-root)
 
@@ -30,10 +33,13 @@ Mac mini (Apple silicon) macOS 27.3.1 และ macOS 27.3 VM เมื่อ 20
 | เพิ่ม/ลบผู้ใช้, สิทธิ์ root, SSH, โฟลเดอร์ร่วม, launchd | [`tests/admin-e2e.sh`](tests/admin-e2e.sh) สร้างผู้ใช้จริงใน VM |
 | Homebrew, เครื่องมือนักพัฒนา, terminal | [`tests/brew-e2e.sh`](tests/brew-e2e.sh) ผู้ดูแลลงตามคู่มือใน VM แล้วผู้ใช้ทั่วไปเข้าทาง SSH มาใช้ |
 | ฟอนต์ | รัน [`mac-font.sh`](font/README.md) บนเครื่องจริงด้วยบัญชี admin: ลงฟอนต์ได้ทั้งในหน้าจอปกติและใน session ที่ไม่มีหน้าจอแบบเดียวกับ SSH, ตั้ง Terminal, VS Code และ Ghostty แล้วไอคอนใน Terminal ขึ้นครบ ยังไม่ได้ลองบัญชีที่ไม่ใช่ admin, iTerm2, Orca และส่วนฟอนต์ที่เพิ่มใน `brew-e2e.sh` |
+| ตั้งเครื่องใหม่ | รัน `mac-setup.sh` บนเครื่องจริงที่ลงครบแล้ว: ไม่ลงซ้ำและไม่เปลี่ยนค่าเดิม, ตั้งฟอนต์ Terminal ในไฟล์ตั้งค่าจำลองได้ทั้งแบบว่างและแบบมีโปรไฟล์เดิม, ตั้ง shell ใน home เปล่าได้ ยังไม่ได้ลองบนเครื่องเปล่า, บัญชีที่เพิ่งสร้างจริง และการตั้งค่าเซิร์ฟเวอร์ RustDesk ให้เครื่องใหม่ |
 | WireGuard | เปิดบนเครื่องจริงและต่อปลายทางจริง, cron เปิด VPN ให้เอง, บัญชีอื่นใช้ได้แต่อ่าน conf ไม่ได้ ยังไม่ได้ลอง reboot จริง |
 | Build แอป iOS | รันด้วยมือบนเครื่องจริงด้วยบัญชี admin: build, test และเปิดแอปใน simulator, build สำหรับ iPhone แบบไม่เซ็น ยังไม่ได้ลองบัญชีที่ไม่ใช่ admin, ผ่าน SSH และการเซ็นแอป |
 | เข้าหน้าจอจากระยะไกล | ผู้ใช้ทั่วไปต่อผ่าน VPN เข้าจอของตัวเองบนเครื่องจริงได้ ยังไม่ได้ยืนยันว่าการขอแชร์จอต้องรออนุญาตทุกครั้ง และยังไม่ได้ลองกับบัญชี admin คนที่สอง |
+| RustDesk | บนเครื่องจริง: สิทธิ์เป็นของทั้งเครื่อง, 3 บัญชีมีค่าตรงกับ root, ต่อเข้าหน้า login ได้, เปลี่ยนค่าด้วย `--option` แล้วลงทั้ง root และบัญชีที่ล็อกอินอยู่ ยังไม่ได้ลองบัญชีที่เพิ่งสร้าง และคำสั่งปิด RustDesk ของคนอื่น |
 | Orca | SSH target ใช้งานจริงบนเครื่องจริงด้วยบัญชี admin, `orca-mobile.sh` ทุกคำสั่งรันบน IP ของ VPN จริง แต่ลงใน session ของผู้ใช้แทน LaunchDaemon และใช้ client แบบ CLI ในเครื่องเดียวกัน ยังไม่ได้ลองรันด้วย sudo, หลายบัญชีพร้อมกัน, มือถือจริง, Relay และ Orca Server |
+| DeepSeek Harness | ลง `dsh` 0.3.0-rc.4 บนเครื่องจริง, Orca เห็นโมเดล, ตัวอย่าง config ส่ง token และ effort ถูกต้องไปที่ gateway จำลอง ยังไม่ได้ลองกับ gateway จริงและแชตใน Orca |
 
 ทั้งสองไฟล์ไม่ยอมรันบนเครื่องจริง ใช้ macOS VM เช่นจาก [Tart](https://github.com/openai/tart)
 
@@ -42,7 +48,7 @@ Mac mini (Apple silicon) macOS 27.3.1 และ macOS 27.3 VM เมื่อ 20
 | ส่วน | เหตุผล |
 |---|---|
 | `orca-server.sh` | ใช้ systemd และ binary ของ Linux บน Mac ใช้ [`orca-mobile.sh`](orca/README.md#แบบ-vpn) สำหรับมือถือ ส่วน Orca Server ยังต้อง[ทำด้วยมือ](orca/README.md#3-orca-server-แยกต่างหาก) |
-| Docker และเครื่องมือ AI | ตั้งใจไม่รวมใน `main` ฉบับที่มีครบอยู่ที่ branch [`archive`](https://github.com/kornkritpawit/mac-multiuser-setup/tree/archive) |
+| คู่มือ Docker และเครื่องมือ AI | ตั้งใจไม่รวมใน `main` ยกเว้น [`dsh`](dsh/README.md) และรายชื่อแอป AI ใน [`setup/Brewfile`](setup/Brewfile) ฉบับที่มีครบอยู่ที่ branch [`archive`](https://github.com/kornkritpawit/mac-multiuser-setup/tree/archive) |
 | nginx, certbot | ยังไม่ได้ทำ |
 | Herdr session กลาง | ตัว Herdr รันบน Mac ได้ แต่ส่วนที่แชร์ผ่าน systemd ยังไม่ได้ย้ายมา |
 

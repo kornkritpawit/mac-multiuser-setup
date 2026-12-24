@@ -1,0 +1,71 @@
+# ตั้ง Mac เครื่องใหม่ และเพิ่มผู้ใช้
+
+สคริปต์เดียวลง Homebrew กับแอปชุดเดียวกับเครื่องปัจจุบัน แล้วตั้ง RustDesk, terminal และฟอนต์ให้ รันซ้ำได้ ของที่มีแล้วจะข้ามให้
+
+| คำสั่ง | ใช้เมื่อ |
+|---|---|
+| `./mac-setup.sh machine` | ตั้งเครื่องใหม่ หรือเพิ่มแอปใน `Brewfile` แล้ว |
+| `./mac-setup.sh user alice` | ตั้ง terminal และฟอนต์ แล้วลง `dsh` ให้ alice |
+| `./mac-setup.sh check` | ดูว่าขาดอะไร ทั้งเครื่องและทุกบัญชี ไม่แก้อะไร |
+
+ใช้บัญชี admin ที่ [sudo ไม่ถามรหัสผ่าน](../AGENTS.md#1-ตรวจ-sudo-ก่อนเริ่ม) รันจากโฟลเดอร์นี้โดยไม่ใส่ `sudo` ข้างหน้า ถ้าอยากดูก่อนว่าจะทำอะไร ใช้ `./mac-setup.sh --dry-run machine`
+
+## 1. ตั้งเครื่องใหม่
+
+เครื่องใหม่ยังไม่มี git ให้โหลดเป็นไฟล์แทน
+
+```text
+curl -L https://github.com/kornkritpawit/mac-multiuser-setup/archive/refs/heads/main.tar.gz | tar xz
+cd mac-multiuser-setup-main/setup
+```
+
+ถ้าจะใช้เซิร์ฟเวอร์ RustDesk เดียวกับเครื่องเดิม ให้รัน `./mac-setup.sh save-rustdesk` ที่เครื่องเดิม แล้วคัดลอก `setup/rustdesk.conf` มาวางที่เดียวกันในเครื่องใหม่ ไฟล์นี้ไม่มีรหัสผ่าน และ git ไม่เก็บ
+
+```text
+./mac-setup.sh machine
+```
+
+| สคริปต์ทำให้ | ต้องทำเองที่หน้าจอ |
+|---|---|
+| ลง Homebrew และทุกอย่างใน [`Brewfile`](Brewfile) | ลง Xcode และ WireGuard จาก App Store, Orca และ RUS PDF Editor จากผู้พัฒนา |
+| ลงฟอนต์ให้ทุกบัญชี | login ในแต่ละแอป |
+| ตั้งเครื่องไม่ให้หลับ และเปิดเองหลังไฟดับ | อนุญาต Karabiner-Elements ตามที่แอปแจ้ง |
+| ตั้งเซิร์ฟเวอร์ RustDesk จาก `rustdesk.conf` | ติดตั้ง service, เปิดสิทธิ์ 2 อย่าง และตั้งรหัสผ่าน ตาม[คู่มือ RustDesk](../rustdesk/README.md#1-ตั้งครั้งแรก) |
+| ลง `dsh` ในบัญชีเรา | ใส่ gateway และ token ตาม[คู่มือ dsh](../dsh/README.md#2-ตั้ง-gateway) |
+| ตั้ง shell, prompt และฟอนต์ terminal ของบัญชีเรา | กด **Allow** ถ้า macOS ถามว่าให้คุม Terminal ได้ไหม |
+
+ตอนจบสคริปต์จะบอกว่ายังต้องทำอะไรเอง ทำครบแล้วรัน `machine` อีกครั้ง ค่าเซิร์ฟเวอร์ RustDesk จะตั้งได้หลังติดตั้ง service แล้วเท่านั้น
+
+## 2. เพิ่มผู้ใช้ใหม่
+
+[`mac-user.sh add`](../share-user/README.md#2-เพิ่มผู้ใช้) ตั้ง terminal และลง `dsh` ให้บัญชีที่เพิ่งสร้างอยู่แล้ว ไม่ต้องสั่งเพิ่ม
+
+ถ้าสร้างบัญชีจาก System Settings หรืออยากตั้งให้บัญชีเดิม ให้สั่งเอง ปิด Terminal ของคนนั้นก่อน เพราะ Terminal ที่เปิดอยู่จะเขียนค่าเดิมทับ
+
+```text
+./mac-setup.sh user alice
+```
+
+| ส่วน | สิ่งที่ตั้งให้ |
+|---|---|
+| shell | `~/.zprofile` จาก [`dev-tool/zprofile`](../dev-tool/zprofile) ให้เจอเครื่องมือของ Homebrew |
+| prompt | ธีม Oh My Posh และ `~/.zshrc` จาก [`terminal-setup`](../terminal-setup/README.md) |
+| ฟอนต์ | `CaskaydiaMono Nerd Font` ใน Terminal, VS Code และ Ghostty |
+| `dsh` | ลงใน home ของคนนั้น ราว 750 MB ต่อบัญชี ถ้ามีอยู่แล้วจะไม่เปลี่ยนรุ่น เจ้าของบัญชี[ใส่ gateway และ token เอง](../dsh/README.md#2-ตั้ง-gateway) |
+| RustDesk | ไม่ต้องตั้ง ดึงค่ากลางเองตอนล็อกอินหน้าจอ |
+
+`~/.zprofile` และ `~/.zshrc` ที่ตั้งไว้แล้วจะไม่ถูกแก้ แต่**ฟอนต์จะเปลี่ยน** จึงควรถามเจ้าของบัญชีเดิมก่อน
+
+## 3. ตรวจผล
+
+```text
+./mac-setup.sh check
+```
+
+ทุกบรรทัดต้องขึ้น `ok` บรรทัดที่ขึ้น `FAIL` จะบอกวิธีแก้หรือสิ่งที่ขาด
+
+## ข้อควรรู้
+
+- **ลงแอปเพิ่มในเครื่อง**: เพิ่มใน `Brewfile` ด้วย เครื่องต่อไปจะได้เหมือนกัน
+- **Homebrew มีเจ้าของได้บัญชีเดียว**: ถ้าเจ้าของไม่ใช่บัญชีเรา สคริปต์จะรัน `brew` ในนามเจ้าของให้ อย่ารัน `brew install` ข้ามบัญชีเอง
+- **แอปที่มีอยู่แล้ว**: ข้ามให้ ไม่ว่าลงมาทางไหน และไม่อัปเดตให้
