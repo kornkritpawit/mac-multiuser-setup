@@ -27,7 +27,7 @@ login แล้วสั่งว่า `อ่าน AGENTS.md แล้วต�
 
 ### ทำเอง
 
-เครื่องใหม่ยังไม่มี git ให้โหลดเป็นไฟล์แทน
+เครื่องใหม่ยังไม่มี `git` ให้โหลดเป็นไฟล์แทน ถ้าเผลอพิมพ์ `git` แล้วมีหน้าต่างให้ลง Command Line Tools จะกด **Install** แล้วรอจนเสร็จ หรือกด **Cancel** ให้ Homebrew ลงให้ก็ได้ อย่าทำพร้อมกัน
 
 ```text
 curl -L https://github.com/kornkritpawit/mac-multiuser-setup/archive/refs/heads/main.tar.gz | tar xz

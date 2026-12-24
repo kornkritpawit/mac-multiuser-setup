@@ -67,6 +67,14 @@ who | grep console
 4. ส่งรายการ "ยังต้องทำเอง" ที่เหลือให้เจ้าของเครื่อง เมื่อทำแล้วให้รัน `machine` อีกครั้ง
 5. จบด้วย `./setup/mac-setup.sh check`
 
+**`git` และ Xcode บนเครื่องใหม่**
+
+- `xcode-select: note: No developer tools were found` เป็นเรื่องปกติ แปลว่ายังไม่มี Command Line Tools ตัวติดตั้ง Homebrew ใน `machine` ลงให้เอง ไม่ต้องให้เจ้าของเครื่องทำ
+- ก่อนถึงขั้นนั้นอย่าเรียก `git`, `python3` หรือ `make` เพราะจะมีหน้าต่างเด้งที่หน้าจอ ให้โหลด repo เป็น `tar.gz`
+- ถ้าเจ้าของเครื่องกด **Install** ในหน้าต่างนั้นไปแล้ว ให้รอจน `xcode-select -p` ผ่านก่อนรัน `machine` อย่าลงซ้อนกัน
+- Xcode ตัวเต็มเป็นคนละตัว ต้องใช้ Apple ID ลงจาก App Store ถ้าไม่ทำแอป iOS หรือ Mac ให้ข้ามได้ แม้ `check` จะแจ้งว่ายังไม่ได้ลง
+- เมื่อเจ้าของเครื่องบอกว่าลง Xcode แล้วและให้ยอมรับข้อตกลง ให้รัน `sudo -n xcodebuild -license accept` แล้วตรวจด้วย `git --version` ถ้าไม่ทำ `git` จะใช้ไม่ได้ทุกบัญชี จากนั้นทำต่อตาม[คู่มือ iOS](ios-build/README.md)
+
 เครื่องมือพัฒนาให้ใช้ของ Homebrew ก่อนเสมอ ลงทางอื่นเฉพาะตัวที่ Homebrew ไม่มี หรือที่คู่มือให้ลงแยกใน home เช่น Rust toolchain, Android SDK และ `dsh` ถ้ามีตัวซ้ำใน `~/.local/bin` ให้ตรวจด้วย `which -a` ว่าใครเรียกใช้อยู่ แล้วย้ายมาใช้ของ Homebrew
 
 เมื่อลงหรือถอนแอปในเครื่อง ให้แก้ [`setup/Brewfile`](setup/Brewfile) ให้ตรงกันด้วย
