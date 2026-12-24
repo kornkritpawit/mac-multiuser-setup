@@ -50,7 +50,7 @@ Python
 uv python install
 ```
 
-Rust
+Rust บัญชีที่ผู้ดูแลตั้งด้วย [`mac-setup.sh user`](../setup/README.md#3-เพิ่มผู้ใช้ใหม่) มีให้แล้ว ข้ามได้
 
 ```bash
 rustup set profile minimal

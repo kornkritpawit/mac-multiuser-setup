@@ -5,7 +5,7 @@
 | คำสั่ง | ใช้เมื่อ |
 |---|---|
 | `./mac-setup.sh machine` | ตั้งเครื่องใหม่ หรือเพิ่มแอปใน `Brewfile` แล้ว |
-| `./mac-setup.sh user alice` | ให้ alice ใช้โฟลเดอร์ร่วม ตั้ง terminal และฟอนต์ แล้วลง `dsh` |
+| `./mac-setup.sh user alice` | ให้ alice ใช้โฟลเดอร์ร่วม ตั้ง terminal และฟอนต์ แล้วลง Rust กับ `dsh` |
 | `./mac-setup.sh check` | ดูว่าขาดอะไร ทั้งเครื่องและทุกบัญชี ไม่แก้อะไร |
 
 ใช้บัญชี admin ที่ [sudo ไม่ถามรหัสผ่าน](../AGENTS.md#1-ตรวจ-sudo-ก่อนเริ่ม) รันจากโฟลเดอร์นี้โดยไม่ใส่ `sudo` ข้างหน้า ถ้าอยากดูก่อนว่าจะทำอะไร ใช้ `./mac-setup.sh --dry-run machine`
@@ -48,7 +48,7 @@ cd mac-multiuser-setup-main/setup
 | ตั้งเครื่องไม่ให้หลับ และเปิดเองหลังไฟดับ | อนุญาต Karabiner-Elements ตามที่แอปแจ้ง |
 | ตรวจว่าใครเข้าจากระยะไกลได้บ้าง | ตั้ง Remote Login และ Screen Sharing ตาม[ข้อ 2](#2-จำกัดคนที่เข้าจากระยะไกล) |
 | ตั้งเซิร์ฟเวอร์ RustDesk จาก `rustdesk.conf` | ติดตั้ง service, เปิดสิทธิ์ 2 อย่าง และตั้งรหัสผ่าน ตาม[คู่มือ RustDesk](../rustdesk/README.md#1-ตั้งครั้งแรก) |
-| ลง `dsh` ในบัญชีเรา | ใส่ gateway และ token ตาม[คู่มือ dsh](../dsh/README.md#2-ตั้ง-gateway) |
+| ลง Rust และ `dsh` ในบัญชีเรา | ใส่ gateway และ token ตาม[คู่มือ dsh](../dsh/README.md#2-ตั้ง-gateway) |
 | ตั้ง shell, prompt และฟอนต์ terminal ของบัญชีเรา | กด **Allow** ถ้า macOS ถามว่าให้คุม Terminal ได้ไหม |
 
 ตอนจบสคริปต์จะบอกว่ายังต้องทำอะไรเอง ทำครบแล้วรัน `machine` อีกครั้ง ค่าเซิร์ฟเวอร์ RustDesk จะตั้งได้หลังติดตั้ง service แล้วเท่านั้น
@@ -75,7 +75,7 @@ cd mac-multiuser-setup-main/setup
 
 ## 3. เพิ่มผู้ใช้ใหม่
 
-[`mac-user.sh add`](../share-user/README.md#2-เพิ่มผู้ใช้) ให้บัญชีที่เพิ่งสร้างใช้โฟลเดอร์ร่วม ตั้ง terminal และลง `dsh` อยู่แล้ว ไม่ต้องสั่งเพิ่ม
+[`mac-user.sh add`](../share-user/README.md#2-เพิ่มผู้ใช้) ให้บัญชีที่เพิ่งสร้างใช้โฟลเดอร์ร่วม ตั้ง terminal และลง Rust กับ `dsh` อยู่แล้ว ไม่ต้องสั่งเพิ่ม
 
 ถ้าสร้างบัญชีจาก System Settings หรืออยากตั้งให้บัญชีเดิม ให้สั่งเอง ปิด Terminal ของคนนั้นก่อน เพราะ Terminal ที่เปิดอยู่จะเขียนค่าเดิมทับ
 
@@ -89,6 +89,7 @@ cd mac-multiuser-setup-main/setup
 | shell | `~/.zprofile` จาก [`dev-tool/zprofile`](../dev-tool/zprofile) ให้เจอเครื่องมือของ Homebrew |
 | prompt | ธีม Oh My Posh และ `~/.zshrc` จาก [`terminal-setup`](../terminal-setup/README.md) |
 | ฟอนต์ | `CaskaydiaMono Nerd Font` ใน Terminal, VS Code และ Ghostty |
+| Rust | `stable` พร้อม `clippy` และ `rustfmt` ใน home ของคนนั้น ราว 450 MB ถ้ามี toolchain อยู่แล้วจะไม่แตะ |
 | `dsh` | ลงใน home ของคนนั้น ราว 750 MB ต่อบัญชี ถ้ามีอยู่แล้วจะไม่เปลี่ยนรุ่น เจ้าของบัญชี[ใส่ gateway และ token เอง](../dsh/README.md#2-ตั้ง-gateway) |
 | RustDesk | ไม่ต้องตั้ง ดึงค่ากลางเองตอนล็อกอินหน้าจอ |
 

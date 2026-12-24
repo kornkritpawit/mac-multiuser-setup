@@ -21,6 +21,7 @@
 | เลือกใช้ | [RustDesk](rustdesk/README.md) | ตั้งครั้งเดียวใช้ได้ทุกบัญชี ต่อเข้าหน้าจอที่ใช้อยู่ได้จากทุกระบบ |
 | เลือกใช้ | [Orca](orca/README.md) | ต่อ Orca จากคอมพิวเตอร์มาทำงานบน Mac นี้ และทำต่อบนมือถือ |
 | เลือกใช้ | [DeepSeek Harness](dsh/README.md) | คำสั่ง `dsh` สำหรับแชตใน Orca และ terminal ต่อผ่าน LLM gateway ได้ |
+| เมื่อสั่งเท่านั้น | [Docker](docker/README.md) | เลือกได้ 4 แบบ ตั้งแต่สั่งไปที่เครื่อง Linux จนถึงใช้ร่วมกันหลายคน สคริปต์ไม่ลงให้ |
 
 ก่อนให้สิทธิ์ใคร อ่าน [สิทธิ์ที่เท่ากับ root](share-user/README.md#สิทธิ์ที่เท่ากับ-root)
 
@@ -40,6 +41,7 @@ Mac mini (Apple silicon) macOS 27.3.1 และ macOS 27.3 VM เมื่อ 20
 | RustDesk | บนเครื่องจริง: สิทธิ์เป็นของทั้งเครื่อง, 3 บัญชีมีค่าตรงกับ root, ต่อเข้าหน้า login ได้, เปลี่ยนค่าด้วย `--option` แล้วลงทั้ง root และบัญชีที่ล็อกอินอยู่ ยังไม่ได้ลองบัญชีที่เพิ่งสร้าง และคำสั่งปิด RustDesk ของคนอื่น |
 | Orca | SSH target ใช้งานจริงบนเครื่องจริงด้วยบัญชี admin, `orca-mobile.sh` ทุกคำสั่งรันบน IP ของ VPN จริง แต่ลงใน session ของผู้ใช้แทน LaunchDaemon และใช้ client แบบ CLI ในเครื่องเดียวกัน ยังไม่ได้ลองรันด้วย sudo, หลายบัญชีพร้อมกัน, มือถือจริง, Relay และ Orca Server |
 | DeepSeek Harness | ลง `dsh` 0.3.0-rc.4 บนเครื่องจริง, Orca เห็นโมเดล, ตัวอย่าง config ส่ง token และ effort ถูกต้องไปที่ gateway จำลอง ยังไม่ได้ลองกับ gateway จริงและแชตใน Orca |
+| Docker | ตรวจรูปแบบไฟล์ plist และชื่อตัวเลือกของ Colima 0.10.3 เท่านั้น ยังไม่ได้ลงหรือรันบนเครื่องจริง |
 
 ทั้งสองไฟล์ไม่ยอมรันบนเครื่องจริง ใช้ macOS VM เช่นจาก [Tart](https://github.com/openai/tart)
 
@@ -48,7 +50,7 @@ Mac mini (Apple silicon) macOS 27.3.1 และ macOS 27.3 VM เมื่อ 20
 | ส่วน | เหตุผล |
 |---|---|
 | `orca-server.sh` | ใช้ systemd และ binary ของ Linux บน Mac ใช้ [`orca-mobile.sh`](orca/README.md#แบบ-vpn) สำหรับมือถือ ส่วน Orca Server ยังต้อง[ทำด้วยมือ](orca/README.md#3-orca-server-แยกต่างหาก) |
-| คู่มือ Docker และเครื่องมือ AI | ตั้งใจไม่รวมใน `main` ยกเว้น [`dsh`](dsh/README.md) และรายชื่อแอป AI ใน [`setup/Brewfile`](setup/Brewfile) ฉบับที่มีครบอยู่ที่ branch [`archive`](https://github.com/kornkritpawit/mac-multiuser-setup/tree/archive) |
+| คู่มือเครื่องมือ AI | ตั้งใจไม่รวมใน `main` ยกเว้น [`dsh`](dsh/README.md) และรายชื่อแอป AI ใน [`setup/Brewfile`](setup/Brewfile) ฉบับที่มีครบอยู่ที่ branch [`archive`](https://github.com/kornkritpawit/mac-multiuser-setup/tree/archive) |
 | nginx, certbot | ยังไม่ได้ทำ |
 | Herdr session กลาง | ตัว Herdr รันบน Mac ได้ แต่ส่วนที่แชร์ผ่าน systemd ยังไม่ได้ย้ายมา |
 

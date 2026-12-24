@@ -2,7 +2,7 @@
 # ตั้ง Mac เครื่องใหม่ให้เหมือนเครื่องนี้ และตั้ง terminal ให้ผู้ใช้ใหม่ (ใช้ได้กับ bash 3.2 ที่ติดมากับ macOS)
 #
 #   mac-setup.sh machine         ลง Homebrew, แอป และฟอนต์ ตั้งเครื่องไม่ให้หลับ ตั้ง RustDesk แล้วทำ user ให้บัญชีเรา
-#   mac-setup.sh user USER       ให้ USER ใช้โฟลเดอร์ร่วม ตั้ง shell, prompt และฟอนต์ terminal แล้วลง dsh
+#   mac-setup.sh user USER       ให้ USER ใช้โฟลเดอร์ร่วม ตั้ง shell, prompt และฟอนต์ terminal แล้วลง Rust กับ dsh
 #   mac-setup.sh save-rustdesk   เก็บค่าเซิร์ฟเวอร์ RustDesk ของเครื่องนี้ลง rustdesk.conf ไว้ใช้กับเครื่องใหม่
 #   mac-setup.sh check           ดูว่าขาดอะไร ทั้งเครื่องและทุกบัญชี (อ่านอย่างเดียว)
 #
@@ -155,11 +155,12 @@ cmd_user() {
     [ -n "$user" ] || die "วิธีใช้: user USER"
     need_sudo
     [[ $user =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ ]] && [ "$(user_uid "$user")" -ge 501 ] 2>/dev/null || die "ไม่มีผู้ใช้ $user"
-    if [ "$DRY" = yes ]; then echo "+ สร้าง $SHARE ถ้ายังไม่มี เพิ่ม $user เข้ากลุ่ม $GROUP ตั้ง shell, prompt และฟอนต์ terminal แล้วลง dsh"; return 0; fi
+    if [ "$DRY" = yes ]; then echo "+ สร้าง $SHARE ถ้ายังไม่มี เพิ่ม $user เข้ากลุ่ม $GROUP ตั้ง shell, prompt และฟอนต์ terminal แล้วลง Rust กับ dsh"; return 0; fi
     stage
     user_shared "$user" || failed="$failed โฟลเดอร์ร่วม"
     user_shell "$user" || failed="$failed shell"
     user_font "$user"  || failed="$failed ฟอนต์"
+    user_rust "$user"  || failed="$failed Rust"
     user_dsh "$user"   || failed="$failed dsh"
     [ -z "$failed" ] || { echo "$user: ยังไม่สำเร็จ:$failed" >&2; return 1; }
 }
@@ -203,6 +204,27 @@ user_font() {
     info "$user: ฟอนต์ terminal"
     [ "$user" != "$ME" ] || mode=""      # บัญชีเราเอง กด Allow ได้
     as_user "$user" /bin/bash "$STAGE/mac-font.sh" terminal $mode 2>&1 | sed 's/^/    /'
+}
+
+# rustup ใช้ร่วมกันจาก Homebrew แต่ตัวภาษาอยู่ใน home ของแต่ละคน ถ้ามี toolchain อยู่แล้วจะไม่แตะ
+user_rust() {
+    local user=$1
+    info "$user: Rust"
+    as_user "$user" /bin/bash -s -- "$PREFIX" <<'SH'
+set -euo pipefail
+prefix=$1; cd ~
+export PATH="$prefix/opt/rustup/bin:$PATH"
+if [ ! -x "$prefix/opt/rustup/bin/rustup" ]; then echo "    ยังไม่มี rustup ข้าม Rust"; exit 0; fi
+# ดูที่ไฟล์จริง เพราะ rustup default ตอบว่า stable แม้ยังไม่ได้ลง
+if ls .rustup/toolchains/*/bin/rustc >/dev/null 2>&1; then echo "    มี $(ls .rustup/toolchains | tr '\n' ' ')อยู่แล้ว"; exit 0; fi
+echo "    กำลังลง stable พร้อม clippy และ rustfmt"
+{
+    rustup set profile minimal
+    rustup default stable
+    rustup component add clippy rustfmt
+} </dev/null 2>&1 | sed -n 's/^error/    error/p'
+echo "    ลงแล้ว $(rustc --version </dev/null)"
+SH
 }
 
 # ลงใน home ของแต่ละคน ไม่แตะรุ่นที่มีอยู่แล้ว ส่วน gateway และ token เจ้าของบัญชีใส่เองตาม dsh/README.md
@@ -288,8 +310,9 @@ cmd_check() {
         out=$(as_user "$user" /bin/bash "$STAGE/mac-font.sh" check 2>&1 | grep '^FAIL' | sed 's/^FAIL  //' || true)
         as_user "$user" grep -q 'oh-my-posh init' "/Users/$user/.zshrc" 2>/dev/null || out="$out"$'\n'"ยังไม่มี Oh My Posh ใน ~/.zshrc"
         as_user "$user" test -x "/Users/$user/.local/bin/dsh" 2>/dev/null || out="$out"$'\n'"ยังไม่มี dsh"
+        [ ! -x "$PREFIX/opt/rustup/bin/rustup" ] || as_user "$user" /bin/sh -c 'cd && ls .rustup/toolchains/*/bin/rustc' >/dev/null 2>&1 || out="$out"$'\n'"ยังไม่มี Rust"
         in_group "$user" "$GROUP" || out="$out"$'\n'"ยังไม่อยู่ในกลุ่ม $GROUP จึงใช้โฟลเดอร์ร่วมไม่ได้"
-        if [ -z "$out" ]; then ok "$user: โฟลเดอร์ร่วม, terminal และ dsh ครบ"
+        if [ -z "$out" ]; then ok "$user: โฟลเดอร์ร่วม, terminal, Rust และ dsh ครบ"
         else bad "$user: แก้ด้วย mac-setup.sh user $user"; echo "$out" | sed '/^$/d; s/^/        /'; fi
     done
     [ "$problems" -eq 0 ] || { echo; echo "พบ $problems เรื่องที่ควรแก้"; return 1; }

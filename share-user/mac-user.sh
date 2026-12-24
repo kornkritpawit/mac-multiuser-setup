@@ -127,7 +127,7 @@ cmd_add() {
     fi
     # เฉพาะบัญชีที่เพิ่งสร้าง เพื่อไม่ให้ทับฟอนต์ที่ผู้ใช้เดิมเลือกเอง
     if [ "$created" = yes ]; then
-        info "ตั้ง terminal, ฟอนต์ และลง dsh"
+        info "ตั้ง terminal, ฟอนต์ และลง Rust กับ dsh"
         run "$HERE/../setup/mac-setup.sh" user "$user" || info "ตั้งไม่ครบ แต่บัญชีใช้ได้แล้ว ลองใหม่ด้วย setup/mac-setup.sh user $user"
     fi
     info "เสร็จ ให้ $user ลอง: ssh $user@$(hostname)"
