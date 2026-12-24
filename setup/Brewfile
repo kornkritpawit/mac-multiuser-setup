@@ -45,7 +45,8 @@ brew "fallow"
 brew "uv"
 brew "rustup"
 brew "go"
-brew "dotnet"
+cask "dotnet-sdk"
+cask "dotnet-sdk@10"
 
 # --- iOS และ Android ---
 brew "cocoapods"

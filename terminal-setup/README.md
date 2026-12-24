@@ -20,7 +20,7 @@ brew install oh-my-posh zsh-autosuggestions
 
 ## 2. ตั้งค่า (ผู้ใช้แต่ละคน)
 
-ผู้ดูแลทำข้อ 2 และ 3 แทนได้ด้วย [`mac-setup.sh user alice`](../setup/README.md#2-เพิ่มผู้ใช้ใหม่)
+ผู้ดูแลทำข้อ 2 และ 3 แทนได้ด้วย [`mac-setup.sh user alice`](../setup/README.md#3-เพิ่มผู้ใช้ใหม่)
 
 บัญชีที่ยังไม่มี repo นี้ ให้ clone ก่อน
 

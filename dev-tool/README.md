@@ -7,7 +7,7 @@
 | JavaScript | `node`, `pnpm`, `bun`, `fallow` | `npm install -g` → `~/.local` |
 | Python | `uv` | Python → `~/.local/share/uv` |
 | Rust | `rustup` | toolchain → `~/.rustup` |
-| .NET, Go | `dotnet`, `go` | tools → `~/.dotnet/tools`, `~/go` |
+| .NET, Go | .NET 11 และ 10, `go` | tools → `~/.dotnet/tools`, `~/go` |
 | Android | JDK 21, `android` | SDK → `~/Library/Android/sdk` |
 | Git hosting | `gh`, `glab` | login |
 
@@ -84,7 +84,10 @@ done
 
 ## ข้อควรรู้
 
-- `dotnet` เป็นรุ่นล่าสุดของ Homebrew ตอนนี้คือ .NET 11 ถ้าเปิดโปรแกรมที่ build แล้วขึ้น `You must install .NET` แปลว่า `~/.zprofile` เป็นชุดเก่า ให้เปลี่ยนบล็อก `mac-multiuser-setup` เป็นชุดใน [`zprofile`](zprofile)
+- **.NET มีสองรุ่นคู่กัน** คือรุ่นล่าสุด (ตอนนี้ 11) และ 10 อยู่ที่ `/usr/local/share/dotnet` พิมพ์ `dotnet` จะได้รุ่นล่าสุด ส่วนโปรเจกต์ที่ล็อก 10 ใน `global.json` จะได้ 10 เอง ตัวติดตั้งต้องใช้ sudo
+- **ใช้ cask `dotnet-sdk` ไม่ใช้ `brew install dotnet`** เพราะตัวหลังแยกแต่ละรุ่นไว้คนละโฟลเดอร์ จึงใช้สองรุ่นพร้อมกันไม่ได้ ถ้าลงตัวนั้นไว้แล้ว ให้รัน `brew unlink dotnet` ก่อน
+- **ขึ้น `You must install .NET`** ให้ดู `echo $DOTNET_ROOT` ปกติต้องว่าง ถ้ามีค่า ให้ลบบรรทัด `DOTNET_ROOT` ออกจาก `~/.zprofile` หรือ `~/.bash_profile` แล้วเปิด shell ใหม่
+- **ก่อนอัปเดต `dotnet-sdk` ข้ามรุ่นใหญ่** เช่น 11 เป็น 12 รุ่นเดิมจะถูกถอน ถ้ายังมีโปรเจกต์ใช้อยู่ ให้เพิ่ม `cask "dotnet-sdk@11"` ใน `Brewfile`
 - ผู้ใช้ทั่วไปรัน `brew install` ไม่ได้ ให้ขอผู้ดูแลเพิ่มใน `Brewfile`
 - เคยลงแบบแยกทีละตัวไว้ใน `~/.local/bin` ตัวนั้นจะถูกใช้ก่อนของ brew ดูด้วย `which -a gh` แล้วลบตัวเก่าออก
 - `ssh HOST คำสั่ง`, launchd และ cron ไม่อ่าน `~/.zprofile` ให้ใช้ path เต็ม เช่น `/opt/homebrew/bin/node`

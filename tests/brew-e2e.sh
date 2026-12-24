@@ -57,6 +57,8 @@ ok "Python จาก uv"           via 'uv run --no-project python -c "import sy
 ok "คอมไพล์ Rust"             via 'cd $(mktemp -d) && cargo new -q a && cd a && cargo run -q'
 ok "รัน Go"                  via 'cd $(mktemp -d) && printf "package main\nfunc main(){println(1)}\n" > a.go && go run a.go'
 ok "รัน .NET"                via 'cd $(mktemp -d) && dotnet new console -o a >/dev/null && cd a && dotnet run'
+ok "รัน .NET 10"             via 'cd $(mktemp -d) && dotnet new console -f net10.0 -o a >/dev/null && cd a && dotnet run'
+ok "เปิดแอป .NET ตรงๆ"        via 'cd $(mktemp -d) && dotnet new console -o a >/dev/null && cd a && dotnet build -o out >/dev/null && env -i HOME="$HOME" out/a'
 ok "compinit ไม่เตือน"        via 'autoload -Uz compaudit; [[ -z $(compaudit 2>/dev/null) ]]'
 
 echo "# สิทธิ์"

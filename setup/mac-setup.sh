@@ -223,6 +223,26 @@ echo "    ลงแล้ว รุ่น $(.local/bin/dsh --version </dev/null)
 SH
 }
 
+# ---------- เข้าจากระยะไกล ----------
+
+# สวิตช์ใน Sharing ต้องตั้งที่หน้าจอ จึงแค่ตรวจ พิมพ์เฉพาะข้อที่ยังไม่ถูก ดู setup/README.md ข้อ 2
+remote_problems() {
+    local prefs=/Library/Preferences/com.apple.RemoteManagement
+    listening()   { nc -z -G 2 127.0.0.1 "$1" >/dev/null 2>&1; }
+    limited()     { dscl . -read "/Groups/$1" PrimaryGroupID >/dev/null 2>&1; }   # ไม่มีกลุ่ม แปลว่าเปิดให้ทุกบัญชี
+    switched_on() { [ "$(sudo -n defaults read "$prefs" "$1" 2>/dev/null)" = 1 ]; }
+    if listening 3283 || [ -e "/Library/Application Support/Apple/Remote Desktop/RemoteManagement.launchd" ]; then
+        echo "Remote Management เปิดอยู่ ผู้ใช้อื่นอาจดูหรือคุมจอของ admin ได้ ให้ปิด"
+    fi
+    if ! listening 22; then echo "Remote Login ปิดอยู่ จึง SSH เข้าไม่ได้"
+    elif ! limited com.apple.access_ssh; then echo "Remote Login เปิดให้ทุกบัญชี ให้เลือก Only these users"; fi
+    if listening 5900; then
+        limited com.apple.access_screensharing || echo "Screen Sharing เปิดให้ทุกบัญชี ให้เลือก Only these users"
+        ! switched_on ScreenSharingReqPermEnabled || echo "Screen Sharing: ปิด Anyone may request permission to control screen"
+        ! switched_on VNCLegacyConnectionsEnabled || echo "Screen Sharing: ปิด VNC viewers may control screen with password"
+    fi
+}
+
 # ---------- ทั้งเครื่อง ----------
 
 cmd_machine() {
@@ -235,6 +255,8 @@ cmd_machine() {
     info "ไม่ให้เครื่องหลับ และเปิดเองหลังไฟดับ"
     run sudo -n pmset -a sleep 0 autorestart 1
     setup_rustdesk
+    local line
+    while IFS= read -r line; do [ -z "$line" ] || todo "Sharing: $line"; done <<< "$(remote_problems)"
     cmd_user "$ME" || todo "บัญชี $ME ยังตั้งไม่ครบ ดูข้อความข้างบน แล้วรัน machine ใหม่"
     echo
     if [ -n "$TODO" ]; then echo "ยังต้องทำเอง"; printf '%s' "$TODO"; else info "ครบแล้ว"; fi
@@ -252,6 +274,9 @@ cmd_check() {
     if [ "$(pmset -g custom | awk '$1 == "sleep" {print $2}' | sort -u)" = 0 ]; then ok "เครื่องไม่หลับเอง"; else bad "เครื่องยังหลับเองได้"; fi
     if [[ $(ls -lde "$SHARE" 2>/dev/null) == *"group:$GROUP allow"*"file_inherit,directory_inherit"* ]]; then ok "โฟลเดอร์ร่วม $SHARE พร้อมใช้"
     else bad "โฟลเดอร์ร่วม $SHARE ยังไม่มีหรือสิทธิ์ไม่ครบ แก้ด้วย sudo share-user/mac-user.sh init"; fi
+    line=$(remote_problems)
+    if [ -z "$line" ]; then ok "Remote Login และ Screen Sharing จำกัดคนเข้าแล้ว และปิด Remote Management"
+    else bad "การเข้าจากระยะไกลยังตั้งไม่ครบ ดู setup/README.md ข้อ 2"; echo "$line" | sed 's/^/        /'; fi
     if rd_service; then ok "RustDesk service ลงแล้ว"; else bad "RustDesk service ยังไม่ได้ลง"; fi
     case $(rd_permissions) in
         2)   ok "RustDesk มี Screen Recording และ Accessibility" ;;

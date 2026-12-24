@@ -15,7 +15,8 @@ brew "fallow"
 brew "uv"           # Python ลงแยกใน home ของแต่ละคน
 brew "rustup"       # toolchain ลงแยกใน home ของแต่ละคน
 brew "go"
-brew "dotnet"
+cask "dotnet-sdk"       # .NET รุ่นล่าสุด
+cask "dotnet-sdk@10"    # สำหรับโปรเจกต์ที่ยังเป็น .NET 10
 
 # Android (SDK ลงแยกใน home ของแต่ละคน)
 brew "openjdk@21"

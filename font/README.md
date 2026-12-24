@@ -21,7 +21,7 @@
 
 ## 2. ตั้งแอป terminal (ผู้ใช้แต่ละคน)
 
-ถ้าเปิด Terminal อยู่ macOS จะถามว่าให้ควบคุม Terminal ได้ไหม ให้กด **Allow** ถ้าปิดอยู่ สคริปต์ตั้งให้ได้เลย ผู้ดูแลจึงตั้งแทนคนอื่นได้ด้วย [`mac-setup.sh user alice`](../setup/README.md#2-เพิ่มผู้ใช้ใหม่)
+ถ้าเปิด Terminal อยู่ macOS จะถามว่าให้ควบคุม Terminal ได้ไหม ให้กด **Allow** ถ้าปิดอยู่ สคริปต์ตั้งให้ได้เลย ผู้ดูแลจึงตั้งแทนคนอื่นได้ด้วย [`mac-setup.sh user alice`](../setup/README.md#3-เพิ่มผู้ใช้ใหม่)
 
 ```text
 ./mac-font.sh terminal

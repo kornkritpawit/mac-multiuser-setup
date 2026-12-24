@@ -12,6 +12,21 @@
 
 ## 1. ตั้งเครื่องใหม่
 
+ที่หน้าจอของเครื่องใหม่ สร้างบัญชีแรกซึ่งจะเป็น admin แล้วเปิด **System Settings → General → Sharing → Remote Login** จากนั้นทำต่อผ่าน SSH หรือ [Orca](../orca/README.md#1-ใช้จากคอมพิวเตอร์) ได้
+
+### ให้ AI ทำให้
+
+```text
+curl -fsSL https://claude.ai/install.sh | bash
+curl -L https://github.com/kornkritpawit/mac-multiuser-setup/archive/refs/heads/main.tar.gz | tar xz
+cd mac-multiuser-setup-main
+~/.local/bin/claude
+```
+
+login แล้วสั่งว่า `อ่าน AGENTS.md แล้วตั้งเครื่องนี้ตามหัวข้อ "ตั้งเครื่องใหม่"` AI จะหยุดให้ใส่รหัสผ่านเองหนึ่งครั้งตอนเปิด sudo แล้วทำส่วนที่เหลือต่อ ใช้ AI ตัวอื่นที่อ่าน `AGENTS.md` ได้เช่นกัน
+
+### ทำเอง
+
 เครื่องใหม่ยังไม่มี git ให้โหลดเป็นไฟล์แทน
 
 ```text
@@ -31,13 +46,34 @@ cd mac-multiuser-setup-main/setup
 | ลงฟอนต์ให้ทุกบัญชี | login ในแต่ละแอป |
 | สร้างโฟลเดอร์ร่วม `/Users/Shared/workspace` และเพิ่มบัญชีเราเข้ากลุ่ม `workspace` | ออกแล้วเข้าใหม่ ถ้าเพิ่งถูกเพิ่มเข้ากลุ่ม |
 | ตั้งเครื่องไม่ให้หลับ และเปิดเองหลังไฟดับ | อนุญาต Karabiner-Elements ตามที่แอปแจ้ง |
+| ตรวจว่าใครเข้าจากระยะไกลได้บ้าง | ตั้ง Remote Login และ Screen Sharing ตาม[ข้อ 2](#2-จำกัดคนที่เข้าจากระยะไกล) |
 | ตั้งเซิร์ฟเวอร์ RustDesk จาก `rustdesk.conf` | ติดตั้ง service, เปิดสิทธิ์ 2 อย่าง และตั้งรหัสผ่าน ตาม[คู่มือ RustDesk](../rustdesk/README.md#1-ตั้งครั้งแรก) |
 | ลง `dsh` ในบัญชีเรา | ใส่ gateway และ token ตาม[คู่มือ dsh](../dsh/README.md#2-ตั้ง-gateway) |
 | ตั้ง shell, prompt และฟอนต์ terminal ของบัญชีเรา | กด **Allow** ถ้า macOS ถามว่าให้คุม Terminal ได้ไหม |
 
 ตอนจบสคริปต์จะบอกว่ายังต้องทำอะไรเอง ทำครบแล้วรัน `machine` อีกครั้ง ค่าเซิร์ฟเวอร์ RustDesk จะตั้งได้หลังติดตั้ง service แล้วเท่านั้น
 
-## 2. เพิ่มผู้ใช้ใหม่
+## 2. จำกัดคนที่เข้าจากระยะไกล
+
+**ทำก่อนเพิ่มผู้ใช้คนแรก** ถ้าเปิด Remote Management ให้ทุกคน ผู้ใช้ทั่วไปจะดูและคุมจอของ admin ได้ด้วยรหัสของตัวเอง
+
+ทำที่หน้าเครื่องใน **System Settings → General → Sharing** กด ⓘ ท้ายแต่ละสวิตช์
+
+| สวิตช์ | ตั้งเป็น | ใครเข้าได้ |
+|---|---|---|
+| **Remote Management** | **ปิด** | ไม่มี |
+| **Remote Login** (SSH) | เปิด, *Only these users* | `Administrators` ส่วนผู้ใช้ใหม่ `mac-user.sh add` เพิ่มให้เอง |
+| **Screen Sharing** | เปิด, *Only these users* | `Administrators` และเฉพาะคนที่ต้องใช้หน้าจอ คนที่ใช้แค่ SSH ไม่ต้องเพิ่ม |
+| ↳ Anyone may request permission to control screen | **ปิด** | |
+| ↳ VNC viewers may control screen with password | **ปิด** | |
+
+- ถ้าไม่มีใครใช้หน้าจอจากระยะไกล ให้ปิด Screen Sharing ไปเลย
+- **RustDesk ข้ามการจำกัดนี้** เพราะพาไปที่จอที่ใช้อยู่ ไม่ว่าของใคร ให้รหัสผ่านเฉพาะคนที่ดูจอ admin ได้
+- วิธีต่อเข้าจอของตัวเองและวิธีลองว่ากันได้จริง อยู่ใน[คู่มือ Screen Sharing](../screen-sharing/README.md)
+
+`./mac-setup.sh check` ตรวจทั้งตารางนี้ให้
+
+## 3. เพิ่มผู้ใช้ใหม่
 
 [`mac-user.sh add`](../share-user/README.md#2-เพิ่มผู้ใช้) ให้บัญชีที่เพิ่งสร้างใช้โฟลเดอร์ร่วม ตั้ง terminal และลง `dsh` อยู่แล้ว ไม่ต้องสั่งเพิ่ม
 
@@ -58,7 +94,7 @@ cd mac-multiuser-setup-main/setup
 
 `~/.zprofile` และ `~/.zshrc` ที่ตั้งไว้แล้วจะไม่ถูกแก้ แต่**ฟอนต์จะเปลี่ยน** จึงควรถามเจ้าของบัญชีเดิมก่อน คำสั่งนี้ไม่ได้ลง SSH key และไม่ได้เปิดสิทธิ์ SSH ให้
 
-## 3. ตรวจผล
+## 4. ตรวจผล
 
 ```text
 ./mac-setup.sh check

@@ -2,14 +2,11 @@
 # เครื่องมือจาก Homebrew ที่ผู้ดูแลลงไว้ ส่วนของที่แต่ละคนลงเองอยู่ใน home
 eval "$(/opt/homebrew/bin/brew shellenv zsh)"
 export NPM_CONFIG_PREFIX="$HOME/.local"     # npm install -g ลง home แทน /opt/homebrew
-_dotnet=dotnet; [ -d "$HOMEBREW_PREFIX/opt/dotnet" ] || _dotnet=dotnet@10     # ใช้ .NET รุ่นที่ลงไว้จริง
-export DOTNET_ROOT="$HOMEBREW_PREFIX/opt/$_dotnet/libexec"
 export JAVA_HOME="$HOMEBREW_PREFIX/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 path=(
     "$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/go/bin"
-    "$HOMEBREW_PREFIX/opt/rustup/bin" "$HOMEBREW_PREFIX/opt/$_dotnet/bin" "$JAVA_HOME/bin"
+    "$HOMEBREW_PREFIX/opt/rustup/bin" "$JAVA_HOME/bin"
     $path "$ANDROID_HOME/platform-tools" "$HOME/.dotnet/tools"
 )
-unset _dotnet
 # <<< mac-multiuser-setup

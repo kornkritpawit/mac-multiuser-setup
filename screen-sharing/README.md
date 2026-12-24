@@ -51,6 +51,8 @@ vnc://SERVER
 
 ## 3. ตรวจผล
 
+[`mac-setup.sh check`](../setup/README.md#4-ตรวจผล) ตรวจสวิตช์และรายชื่อให้ หรือตรวจเอง
+
 ```bash
 nc -z 127.0.0.1 5900 && echo "Screen Sharing เปิด"
 nc -z 127.0.0.1 3283 && echo "Remote Management ยังเปิดอยู่ ต้องปิด"
@@ -68,6 +70,7 @@ dseditgroup -o checkmember -m alice com.apple.access_screensharing
 
 - ตัวเลือกแชร์จออาจยังขึ้นให้เห็น เราไม่พบวิธีซ่อน ถ้ามีคำขอขึ้นที่จอ ให้ปฏิเสธ
 - วิธีนี้กันได้เฉพาะผู้ใช้ทั่วไป admin เปลี่ยนการตั้งค่ากลับเองได้
+- RustDesk ไม่ได้ใช้รายชื่อนี้ ใครมีรหัสของ [RustDesk](../rustdesk/README.md) จะเห็นจอที่ใช้อยู่ ไม่ว่าของใคร
 - อย่าเปิดพอร์ต 5900 ออก internet ให้เข้าผ่าน VPN
 
 ## ถ้าต่อไม่ได้
