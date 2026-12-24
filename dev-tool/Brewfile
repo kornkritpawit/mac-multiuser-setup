@@ -15,7 +15,7 @@ brew "fallow"
 brew "uv"           # Python ลงแยกใน home ของแต่ละคน
 brew "rustup"       # toolchain ลงแยกใน home ของแต่ละคน
 brew "go"
-brew "dotnet@10"    # LTS
+brew "dotnet"
 
 # Android (SDK ลงแยกใน home ของแต่ละคน)
 brew "openjdk@21"

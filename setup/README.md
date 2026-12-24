@@ -1,11 +1,11 @@
 # ตั้ง Mac เครื่องใหม่ และเพิ่มผู้ใช้
 
-สคริปต์เดียวลง Homebrew กับแอปชุดเดียวกับเครื่องปัจจุบัน แล้วตั้ง RustDesk, terminal และฟอนต์ให้ รันซ้ำได้ ของที่มีแล้วจะข้ามให้
+สคริปต์เดียวลง Homebrew กับแอปชุดเดียวกับเครื่องปัจจุบัน แล้วตั้ง RustDesk, terminal, ฟอนต์ และโฟลเดอร์ร่วมให้ รันซ้ำได้ ของที่มีแล้วจะข้ามให้
 
 | คำสั่ง | ใช้เมื่อ |
 |---|---|
 | `./mac-setup.sh machine` | ตั้งเครื่องใหม่ หรือเพิ่มแอปใน `Brewfile` แล้ว |
-| `./mac-setup.sh user alice` | ตั้ง terminal และฟอนต์ แล้วลง `dsh` ให้ alice |
+| `./mac-setup.sh user alice` | ให้ alice ใช้โฟลเดอร์ร่วม ตั้ง terminal และฟอนต์ แล้วลง `dsh` |
 | `./mac-setup.sh check` | ดูว่าขาดอะไร ทั้งเครื่องและทุกบัญชี ไม่แก้อะไร |
 
 ใช้บัญชี admin ที่ [sudo ไม่ถามรหัสผ่าน](../AGENTS.md#1-ตรวจ-sudo-ก่อนเริ่ม) รันจากโฟลเดอร์นี้โดยไม่ใส่ `sudo` ข้างหน้า ถ้าอยากดูก่อนว่าจะทำอะไร ใช้ `./mac-setup.sh --dry-run machine`
@@ -27,8 +27,9 @@ cd mac-multiuser-setup-main/setup
 
 | สคริปต์ทำให้ | ต้องทำเองที่หน้าจอ |
 |---|---|
-| ลง Homebrew และทุกอย่างใน [`Brewfile`](Brewfile) | ลง Xcode และ WireGuard จาก App Store, Orca และ RUS PDF Editor จากผู้พัฒนา |
+| ลง Homebrew และทุกอย่างใน [`Brewfile`](Brewfile) | ลง Xcode และ WireGuard จาก App Store และ RUS PDF Editor จากผู้พัฒนา |
 | ลงฟอนต์ให้ทุกบัญชี | login ในแต่ละแอป |
+| สร้างโฟลเดอร์ร่วม `/Users/Shared/workspace` และเพิ่มบัญชีเราเข้ากลุ่ม `workspace` | ออกแล้วเข้าใหม่ ถ้าเพิ่งถูกเพิ่มเข้ากลุ่ม |
 | ตั้งเครื่องไม่ให้หลับ และเปิดเองหลังไฟดับ | อนุญาต Karabiner-Elements ตามที่แอปแจ้ง |
 | ตั้งเซิร์ฟเวอร์ RustDesk จาก `rustdesk.conf` | ติดตั้ง service, เปิดสิทธิ์ 2 อย่าง และตั้งรหัสผ่าน ตาม[คู่มือ RustDesk](../rustdesk/README.md#1-ตั้งครั้งแรก) |
 | ลง `dsh` ในบัญชีเรา | ใส่ gateway และ token ตาม[คู่มือ dsh](../dsh/README.md#2-ตั้ง-gateway) |
@@ -38,7 +39,7 @@ cd mac-multiuser-setup-main/setup
 
 ## 2. เพิ่มผู้ใช้ใหม่
 
-[`mac-user.sh add`](../share-user/README.md#2-เพิ่มผู้ใช้) ตั้ง terminal และลง `dsh` ให้บัญชีที่เพิ่งสร้างอยู่แล้ว ไม่ต้องสั่งเพิ่ม
+[`mac-user.sh add`](../share-user/README.md#2-เพิ่มผู้ใช้) ให้บัญชีที่เพิ่งสร้างใช้โฟลเดอร์ร่วม ตั้ง terminal และลง `dsh` อยู่แล้ว ไม่ต้องสั่งเพิ่ม
 
 ถ้าสร้างบัญชีจาก System Settings หรืออยากตั้งให้บัญชีเดิม ให้สั่งเอง ปิด Terminal ของคนนั้นก่อน เพราะ Terminal ที่เปิดอยู่จะเขียนค่าเดิมทับ
 
@@ -48,13 +49,14 @@ cd mac-multiuser-setup-main/setup
 
 | ส่วน | สิ่งที่ตั้งให้ |
 |---|---|
+| โฟลเดอร์ร่วม | เพิ่มเข้ากลุ่ม `workspace` ให้ใช้ `/Users/Shared/workspace` ได้ ถ้ายังไม่มีโฟลเดอร์จะสร้างให้ อ่าน[ข้อควรรู้](../share-user/README.md#ข้อควรรู้)ก่อนวางไฟล์ |
 | shell | `~/.zprofile` จาก [`dev-tool/zprofile`](../dev-tool/zprofile) ให้เจอเครื่องมือของ Homebrew |
 | prompt | ธีม Oh My Posh และ `~/.zshrc` จาก [`terminal-setup`](../terminal-setup/README.md) |
 | ฟอนต์ | `CaskaydiaMono Nerd Font` ใน Terminal, VS Code และ Ghostty |
 | `dsh` | ลงใน home ของคนนั้น ราว 750 MB ต่อบัญชี ถ้ามีอยู่แล้วจะไม่เปลี่ยนรุ่น เจ้าของบัญชี[ใส่ gateway และ token เอง](../dsh/README.md#2-ตั้ง-gateway) |
 | RustDesk | ไม่ต้องตั้ง ดึงค่ากลางเองตอนล็อกอินหน้าจอ |
 
-`~/.zprofile` และ `~/.zshrc` ที่ตั้งไว้แล้วจะไม่ถูกแก้ แต่**ฟอนต์จะเปลี่ยน** จึงควรถามเจ้าของบัญชีเดิมก่อน
+`~/.zprofile` และ `~/.zshrc` ที่ตั้งไว้แล้วจะไม่ถูกแก้ แต่**ฟอนต์จะเปลี่ยน** จึงควรถามเจ้าของบัญชีเดิมก่อน คำสั่งนี้ไม่ได้ลง SSH key และไม่ได้เปิดสิทธิ์ SSH ให้
 
 ## 3. ตรวจผล
 

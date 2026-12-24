@@ -2,7 +2,7 @@
 # ตั้ง Mac เครื่องใหม่ให้เหมือนเครื่องนี้ และตั้ง terminal ให้ผู้ใช้ใหม่ (ใช้ได้กับ bash 3.2 ที่ติดมากับ macOS)
 #
 #   mac-setup.sh machine         ลง Homebrew, แอป และฟอนต์ ตั้งเครื่องไม่ให้หลับ ตั้ง RustDesk แล้วทำ user ให้บัญชีเรา
-#   mac-setup.sh user USER       ตั้ง shell, prompt และฟอนต์ terminal แล้วลง dsh ให้ USER
+#   mac-setup.sh user USER       ให้ USER ใช้โฟลเดอร์ร่วม ตั้ง shell, prompt และฟอนต์ terminal แล้วลง dsh
 #   mac-setup.sh save-rustdesk   เก็บค่าเซิร์ฟเวอร์ RustDesk ของเครื่องนี้ลง rustdesk.conf ไว้ใช้กับเครื่องใหม่
 #   mac-setup.sh check           ดูว่าขาดอะไร ทั้งเครื่องและทุกบัญชี (อ่านอย่างเดียว)
 #
@@ -19,6 +19,8 @@ RD=/Applications/RustDesk.app/Contents/MacOS/RustDesk
 RD_CONF="$HERE/rustdesk.conf"        # .gitignore กัน *.conf ไว้แล้ว
 RD_KEYS="custom-rendezvous-server relay-server api-server key verification-method"
 DSH_VERSION=0.3.0-rc.4               # ให้ตรงกับ dsh/README.md
+GROUP=workspace                      # GROUP และ SHARE ให้ตรงกับ share-user/mac-user.sh
+SHARE=/Users/Shared/workspace
 ME=$(id -un)
 DRY=no
 TODO=""
@@ -31,6 +33,7 @@ todo() { TODO="$TODO  - $*"$'\n'; }
 run()  { if [ "$DRY" = yes ]; then printf '+'; printf ' %q' "$@"; echo; else "$@"; fi; }
 
 need_sudo() { sudo -n true 2>/dev/null || die "sudo ยังถามรหัสผ่าน ตั้งตาม AGENTS.md ข้อ 1 ก่อน"; }
+in_group()  { dseditgroup -o checkmember -m "$1" "$2" >/dev/null 2>&1; }
 user_uid()  { dscl . -read "/Users/$1" UniqueID 2>/dev/null | awk '{print $2}'; }
 all_users() { dscl . -list /Users UniqueID | awk '$2 >= 501 && $2 < 60000 {print $1}'; }
 # ออกจากโฟลเดอร์ปัจจุบันก่อน เพราะผู้ใช้คนอื่นเปิด home ของเราไม่ได้
@@ -152,12 +155,23 @@ cmd_user() {
     [ -n "$user" ] || die "วิธีใช้: user USER"
     need_sudo
     [[ $user =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ ]] && [ "$(user_uid "$user")" -ge 501 ] 2>/dev/null || die "ไม่มีผู้ใช้ $user"
-    if [ "$DRY" = yes ]; then echo "+ ตั้ง shell, prompt และฟอนต์ terminal แล้วลง dsh ให้ $user"; return 0; fi
+    if [ "$DRY" = yes ]; then echo "+ สร้าง $SHARE ถ้ายังไม่มี เพิ่ม $user เข้ากลุ่ม $GROUP ตั้ง shell, prompt และฟอนต์ terminal แล้วลง dsh"; return 0; fi
     stage
+    user_shared "$user" || failed="$failed โฟลเดอร์ร่วม"
     user_shell "$user" || failed="$failed shell"
     user_font "$user"  || failed="$failed ฟอนต์"
     user_dsh "$user"   || failed="$failed dsh"
     [ -z "$failed" ] || { echo "$user: ยังไม่สำเร็จ:$failed" >&2; return 1; }
+}
+
+# init รันซ้ำได้ ถ้ามีโฟลเดอร์แล้วจะแค่ตั้งสิทธิ์ให้ถูก ไม่แตะไฟล์ข้างใน
+user_shared() {
+    local user=$1
+    info "$user: โฟลเดอร์ร่วม $SHARE"
+    sudo -n "$REPO/share-user/mac-user.sh" init 2>&1 | sed 's/^/    /' || return 1
+    if in_group "$user" "$GROUP"; then echo "    อยู่ในกลุ่ม $GROUP แล้ว"; return 0; fi
+    sudo -n dseditgroup -o edit -a "$user" -t user "$GROUP" || return 1
+    echo "    เพิ่มเข้ากลุ่ม $GROUP แล้ว ถ้า $user เปิดใช้งานค้างอยู่ ให้ออกแล้วเข้าใหม่"
 }
 
 user_shell() {
@@ -236,6 +250,8 @@ cmd_check() {
     if [ -z "$line" ]; then ok "แอปและเครื่องมือครบตาม Brewfile"; else bad "ยังไม่ได้ลง"; echo "$line" | sed 's/^/        /'; fi
     if [ -f "$FONT_FILE" ]; then ok "ฟอนต์อยู่ใน /Library/Fonts"; else bad "ยังไม่มีฟอนต์ใน /Library/Fonts"; fi
     if [ "$(pmset -g custom | awk '$1 == "sleep" {print $2}' | sort -u)" = 0 ]; then ok "เครื่องไม่หลับเอง"; else bad "เครื่องยังหลับเองได้"; fi
+    if [[ $(ls -lde "$SHARE" 2>/dev/null) == *"group:$GROUP allow"*"file_inherit,directory_inherit"* ]]; then ok "โฟลเดอร์ร่วม $SHARE พร้อมใช้"
+    else bad "โฟลเดอร์ร่วม $SHARE ยังไม่มีหรือสิทธิ์ไม่ครบ แก้ด้วย sudo share-user/mac-user.sh init"; fi
     if rd_service; then ok "RustDesk service ลงแล้ว"; else bad "RustDesk service ยังไม่ได้ลง"; fi
     case $(rd_permissions) in
         2)   ok "RustDesk มี Screen Recording และ Accessibility" ;;
@@ -247,7 +263,8 @@ cmd_check() {
         out=$(as_user "$user" /bin/bash "$STAGE/mac-font.sh" check 2>&1 | grep '^FAIL' | sed 's/^FAIL  //' || true)
         as_user "$user" grep -q 'oh-my-posh init' "/Users/$user/.zshrc" 2>/dev/null || out="$out"$'\n'"ยังไม่มี Oh My Posh ใน ~/.zshrc"
         as_user "$user" test -x "/Users/$user/.local/bin/dsh" 2>/dev/null || out="$out"$'\n'"ยังไม่มี dsh"
-        if [ -z "$out" ]; then ok "$user: terminal และ dsh ครบ"
+        in_group "$user" "$GROUP" || out="$out"$'\n'"ยังไม่อยู่ในกลุ่ม $GROUP จึงใช้โฟลเดอร์ร่วมไม่ได้"
+        if [ -z "$out" ]; then ok "$user: โฟลเดอร์ร่วม, terminal และ dsh ครบ"
         else bad "$user: แก้ด้วย mac-setup.sh user $user"; echo "$out" | sed '/^$/d; s/^/        /'; fi
     done
     [ "$problems" -eq 0 ] || { echo; echo "พบ $problems เรื่องที่ควรแก้"; return 1; }

@@ -31,9 +31,9 @@ ms-vscode-remote.remote-ssh
 #usernamehw.errorlens
 #alexcvzz.vscode-sqlite
 
-# C# / .NET (ปิดไว้ เปิดเมื่อใช้ .NET บนเครื่องนี้)
-#ms-dotnettools.vscode-dotnet-runtime
-#ms-dotnettools.csharp
-#ms-dotnettools.csdevkit
+# C# / .NET
+ms-dotnettools.vscode-dotnet-runtime
+ms-dotnettools.csharp
+ms-dotnettools.csdevkit
 #formulahendry.dotnet
 #kreativ-software.csharpextensions

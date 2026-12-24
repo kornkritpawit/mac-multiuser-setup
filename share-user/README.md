@@ -32,6 +32,8 @@
 
 ## 1. เตรียมเครื่อง (ครั้งเดียว)
 
+ถ้าตั้งเครื่องด้วย [`mac-setup.sh machine`](../setup/README.md) แล้ว โฟลเดอร์ร่วมและการตั้งไม่ให้เครื่องหลับทำให้แล้ว เหลือเปิด Remote Login กับ `chmod 700 ~`
+
 เปิด **System Settings → General → Sharing → Remote Login** และเลือก *Only these users* เพื่อจำกัดคนที่ SSH ได้
 
 ```bash

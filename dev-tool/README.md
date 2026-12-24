@@ -7,7 +7,7 @@
 | JavaScript | `node`, `pnpm`, `bun`, `fallow` | `npm install -g` → `~/.local` |
 | Python | `uv` | Python → `~/.local/share/uv` |
 | Rust | `rustup` | toolchain → `~/.rustup` |
-| .NET, Go | `dotnet` 10 LTS, `go` | tools → `~/.dotnet/tools`, `~/go` |
+| .NET, Go | `dotnet`, `go` | tools → `~/.dotnet/tools`, `~/go` |
 | Android | JDK 21, `android` | SDK → `~/Library/Android/sdk` |
 | Git hosting | `gh`, `glab` | login |
 
@@ -84,6 +84,7 @@ done
 
 ## ข้อควรรู้
 
+- `dotnet` เป็นรุ่นล่าสุดของ Homebrew ตอนนี้คือ .NET 11 ถ้าเปิดโปรแกรมที่ build แล้วขึ้น `You must install .NET` แปลว่า `~/.zprofile` เป็นชุดเก่า ให้เปลี่ยนบล็อก `mac-multiuser-setup` เป็นชุดใน [`zprofile`](zprofile)
 - ผู้ใช้ทั่วไปรัน `brew install` ไม่ได้ ให้ขอผู้ดูแลเพิ่มใน `Brewfile`
 - เคยลงแบบแยกทีละตัวไว้ใน `~/.local/bin` ตัวนั้นจะถูกใช้ก่อนของ brew ดูด้วย `which -a gh` แล้วลบตัวเก่าออก
 - `ssh HOST คำสั่ง`, launchd และ cron ไม่อ่าน `~/.zprofile` ให้ใช้ path เต็ม เช่น `/opt/homebrew/bin/node`

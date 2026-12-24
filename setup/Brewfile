@@ -1,5 +1,6 @@
 # ทุกอย่างที่ลงบน Mac เครื่องนี้ สำรวจเมื่อ 2026-12-24 ใช้กับ ./mac-setup.sh machine
 # ไม่ใช้ตัวไหน ใส่ # หน้าบรรทัดนั้น ถ้าลงอะไรเพิ่มในเครื่อง ให้เพิ่มที่นี่ด้วย
+# Orca ต้องใส่ชื่อเต็ม เพราะ cask ชื่อ "orca" เฉยๆ เป็นคนละโปรแกรม
 #
 # "# app: ชื่อ"     สคริปต์ข้ามให้ถ้ามีแอปนี้ใน /Applications แล้ว ไม่ว่าลงมาทางไหน
 # "# manual: ชื่อ"  ไม่มีใน Homebrew ต้องลงเอง
@@ -17,13 +18,13 @@ cask "showyedge"              # app: ShowyEdge
 # manual: RUS PDF Editor | เว็บผู้พัฒนา
 
 # --- AI ---
+cask "stablyai/orca/orca"     # app: Orca
 cask "chatgpt"                # app: ChatGPT
 cask "claude"                 # app: Claude
 cask "deepseek-harness"       # app: DeepSeek Harness
 cask "claude-code"
 cask "copilot-cli"
 cask "antigravity-cli"
-# manual: Orca | github.com/stablyai/orca อย่าใช้ cask "orca" เพราะเป็นคนละโปรแกรม
 
 # --- terminal ---
 brew "oh-my-posh"

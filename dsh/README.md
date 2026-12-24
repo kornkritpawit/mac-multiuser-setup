@@ -16,6 +16,8 @@ npm install -g --prefix "$HOME/.local" @deepseek-ai/dsh@0.3.0-rc.4
 dsh --version
 ```
 
+อย่าใช้ `brew install dsh` เพราะเป็นคนละโปรแกรม
+
 npm จะเตือนว่าข้าม install scripts ของ 4 แพ็กเกจ ไม่ต้องเปิดให้รัน บน Apple silicon ไฟล์ที่ต้องใช้มาครบแล้ว
 
 ถ้าใช้ DeepSeek โดยตรงและไม่มี gateway ข้ามไปข้อ 4 ได้ แต่ยังต้องมี API key ของ DeepSeek

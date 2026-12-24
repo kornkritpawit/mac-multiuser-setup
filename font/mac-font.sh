@@ -30,12 +30,27 @@ info() { echo "==> $*"; }
 # JavaScript ที่ติดมากับ macOS จึงไม่ต้องลง Node.js หรือ Python ก่อน
 js()   { osascript -l JavaScript - "$@"; }
 
-# ไฟล์ของฟอนต์ที่ macOS หยิบมาใช้ ไม่พิมพ์อะไรถ้ายังไม่ได้ลง
+# macOS หาฟอนต์ให้เฉพาะโปรแกรมใน session หน้าจอ ถ้าเข้าทาง SSH หรือรันผ่าน sudo จะหาไม่เจอแม้ลงแล้ว
+# จึงส่งที่อยู่ของไฟล์ไปให้ JavaScript โหลดเองเมื่อหาไม่เจอ
+font_file() {
+    local file dir
+    case $1 in "$PS_NAME") file=CaskaydiaMonoNerdFont-Regular.ttf ;; THSarabunPSK) file=${SARABUN[0]} ;; *) return 0 ;; esac
+    for dir in "$HOME/Library/Fonts" /Library/Fonts; do
+        if [ -f "$dir/$file" ]; then echo "$dir/$file"; return 0; fi
+    done
+}
+
+# ไฟล์ของฟอนต์ที่ macOS หยิบมาใช้ ไม่พิมพ์อะไรถ้ายังไม่ได้ลง ใส่ --no-load ถ้าอยากรู้ว่า macOS หาเจอเองหรือยัง
 font_path() {
-    js "$1" <<'JS'
+    js "$1" "$([ "${2:-}" = --no-load ] || font_file "$1")" <<'JS'
 ObjC.import('AppKit')
-function run([name]) {
-    const font = $.NSFont.fontWithNameSize(name, 12)
+ObjC.import('CoreText')
+function run([name, file]) {
+    let font = $.NSFont.fontWithNameSize(name, 12)
+    if (font.isNil() && file) {
+        $.CTFontManagerRegisterFontsForURL($.NSURL.fileURLWithPath(file), 1, null)   // 1 = เฉพาะโปรเซสนี้
+        font = $.NSFont.fontWithNameSize(name, 12)
+    }
     return font.isNil() ? '' : ObjC.unwrap(font.fontDescriptor.objectForKey('NSCTFontFileURLAttribute').path)
 }
 JS
@@ -72,9 +87,11 @@ ghostty_font() { "$GHOSTTY" +show-config | awk -F ' = ' '$1 == "font-family" && 
 # เขียนลงไฟล์ตั้งค่าตรงๆ ไม่ต้องขอสิทธิ์และไม่ต้องล็อกอินหน้าจอ ใช้ได้เฉพาะตอนที่ไม่ได้เปิด Terminal
 # เพราะ Terminal ที่เปิดอยู่จะเขียนค่าเดิมทับ บัญชีใหม่ยังไม่มีโปรไฟล์ จึงเริ่มจากชุดที่ติดมากับแอป
 write_terminal() {
-    js "$PS_NAME" "/System/Applications/Utilities/Terminal.app/Contents/Resources/Initial Settings" <<'JS'
+    js "$PS_NAME" "/System/Applications/Utilities/Terminal.app/Contents/Resources/Initial Settings" "$(font_file "$PS_NAME")" <<'JS'
 ObjC.import('AppKit')
-function run([fontName, builtin]) {
+ObjC.import('CoreText')
+function run([fontName, builtin, file]) {
+    if (file && $.NSFont.fontWithNameSize(fontName, 12).isNil()) $.CTFontManagerRegisterFontsForURL($.NSURL.fileURLWithPath(file), 1, null)
     const load = file => $.NSDictionary.dictionaryWithContentsOfFile(`${builtin}/${file}`)
     const prefs = $.NSUserDefaults.alloc.initWithSuiteName('com.apple.Terminal')
     const profiles = $.NSMutableDictionary.alloc.init
@@ -95,6 +112,7 @@ function run([fontName, builtin]) {
             if (!font.isNil()) size = font.pointSize
         }
         const font = $.NSFont.fontWithNameSize(fontName, size)
+        if (font.isNil()) throw new Error(`โหลดฟอนต์ ${fontName} ไม่ได้`)
         profile.setObjectForKey($.NSKeyedArchiver.archivedDataWithRootObjectRequiringSecureCodingError(font, true, null), 'Font')
         profile.setObjectForKey('Window Settings', 'type')
         profiles.setObjectForKey(profile, name)
@@ -189,11 +207,15 @@ cmd_install() {
     done
     info "$dest: ลงใหม่ $new ไฟล์ มีอยู่แล้ว $same ไฟล์"
     # macOS เห็นฟอนต์ใหม่ช้าได้ถึงราว 10 วินาที รอตรงนี้เพื่อให้รัน terminal ต่อได้เลย
-    for _ in $(seq 30); do
-        [ -z "$(font_path "$PS_NAME")" ] || return 0
-        sleep 1
-    done
-    die "ลงไฟล์แล้วแต่ macOS ยังไม่เห็นฟอนต์ ให้ log out แล้วเข้าใหม่"
+    # ถ้าไม่ได้อยู่ใน session หน้าจอ รอไปก็ไม่เห็น แค่ตรวจว่าไฟล์ใช้ได้พอ
+    if [ "$(launchctl managername)" = Aqua ]; then
+        for _ in $(seq 30); do
+            [ -z "$(font_path "$PS_NAME" --no-load)" ] || return 0
+            sleep 1
+        done
+        die "ลงไฟล์แล้วแต่ macOS ยังไม่เห็นฟอนต์ ให้ log out แล้วเข้าใหม่"
+    fi
+    [ -n "$(font_path "$PS_NAME")" ] || die "ลงไฟล์แล้วแต่โหลดฟอนต์ไม่ได้"
 }
 
 cmd_terminal() {
