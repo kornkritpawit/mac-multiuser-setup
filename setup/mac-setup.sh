@@ -21,6 +21,7 @@ RD_KEYS="custom-rendezvous-server relay-server api-server key verification-metho
 DSH_VERSION=0.3.0-rc.4               # ให้ตรงกับ dsh/README.md
 BASH_BIN=$PREFIX/bin/bash            # bash ที่มากับ macOS เป็นรุ่น 3.2 ใช้ ble.sh และ completion ไม่ได้
 BLE_COMMIT=152942758f567e51fd17bdc7b3783d27b3c476aa     # รุ่นที่ทดสอบ ให้ตรงกับ terminal-setup/README.md
+ORCA_REMOTE='\.orca-remote/.*(orcad|daemon-entry)\.js'
 GROUP=workspace                      # GROUP และ SHARE ให้ตรงกับ share-user/mac-user.sh
 SHARE=/Users/Shared/workspace
 ME=$(id -un)
@@ -38,6 +39,15 @@ need_sudo() { sudo -n true 2>/dev/null || die "sudo ยังถามรหั�
 in_group()  { dseditgroup -o checkmember -m "$1" "$2" >/dev/null 2>&1; }
 user_uid()  { dscl . -read "/Users/$1" UniqueID 2>/dev/null | awk '{print $2}'; }
 user_login_shell() { dscl . -read "/Users/$1" UserShell 2>/dev/null | awk '{print $2}'; }
+# Orca remote จำ shell ตอนที่มันเริ่มไว้ พิมพ์ shell เก่าถ้ายังไม่ตรงกับ shell หลักของบัญชี
+orca_old_shell() {
+    local p s
+    # -a รวมโปรเซสแม่ด้วย ไม่อย่างนั้นถ้ารันจากใน Orca จะไม่เห็นตัวหลัก
+    for p in $(pgrep -a -u "$1" -f "$ORCA_REMOTE"); do
+        s=$(sudo -n ps eww -o command= -p "$p" 2>/dev/null | tr ' ' '\n' | sed -n 's/^SHELL=//p' | head -1)
+        if [ -n "$s" ] && [ "$s" != "$(user_login_shell "$1")" ]; then echo "$s"; return 0; fi
+    done
+}
 all_users() { dscl . -list /Users UniqueID | awk '$2 >= 501 && $2 < 60000 {print $1}'; }
 # ออกจากโฟลเดอร์ปัจจุบันก่อน เพราะผู้ใช้คนอื่นเปิด home ของเราไม่ได้
 as_user()   { local u=$1; shift; if [ "$u" = "$ME" ]; then (cd / && "$@"); else (cd / && sudo -n -H -u "$u" "$@"); fi; }
@@ -223,6 +233,7 @@ SH
     grep -qxF "$BASH_BIN" /etc/shells || echo "$BASH_BIN" | sudo -n tee -a /etc/shells >/dev/null || return 1
     sudo -n dscl . -create "/Users/$user" UserShell "$BASH_BIN" || return 1
     echo "    เปลี่ยน shell หลักจาก $old เป็น bash มีผลกับ terminal ที่เปิดใหม่"
+    [ -z "$(orca_old_shell "$user")" ] || echo "    Orca remote ของ $user ยังใช้ shell เดิม ต้องเริ่มใหม่ ดู orca/README.md"
 }
 
 user_font() {
@@ -314,7 +325,7 @@ cmd_machine() {
 }
 
 cmd_check() {
-    local problems=0 line user out
+    local problems=0 line user out old
     ok()  { echo "ok    $*"; }
     bad() { echo "FAIL  $*"; problems=$((problems + 1)); }
     need_sudo
@@ -341,6 +352,7 @@ cmd_check() {
         as_user "$user" grep -q 'oh-my-posh init' "/Users/$user/.bashrc" 2>/dev/null || out="$out"$'\n'"ยังไม่มี Oh My Posh ใน ~/.bashrc"
         as_user "$user" test -x "/Users/$user/.local/bin/dsh" 2>/dev/null || out="$out"$'\n'"ยังไม่มี dsh"
         [ ! -x "$PREFIX/opt/rustup/bin/rustup" ] || as_user "$user" /bin/sh -c 'cd && ls .rustup/toolchains/*/bin/rustc' >/dev/null 2>&1 || out="$out"$'\n'"ยังไม่มี Rust"
+        old=$(orca_old_shell "$user"); [ -z "$old" ] || out="$out"$'\n'"Orca remote ยังใช้ $old ต้องเริ่มใหม่ ดู orca/README.md"
         in_group "$user" "$GROUP" || out="$out"$'\n'"ยังไม่อยู่ในกลุ่ม $GROUP จึงใช้โฟลเดอร์ร่วมไม่ได้"
         if [ -z "$out" ]; then ok "$user: โฟลเดอร์ร่วม, terminal, Rust และ dsh ครบ"
         else bad "$user: แก้ด้วย mac-setup.sh user $user"; echo "$out" | sed '/^$/d; s/^/        /'; fi

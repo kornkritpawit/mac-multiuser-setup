@@ -43,6 +43,27 @@ orca status
 
 Remote หยุดเองเมื่อไม่มีใครต่อ และไม่มีเทอร์มินัล, แชต หรืองานค้างอยู่ 15 นาที ต่อเข้ามาใหม่ก็เปิดให้เอง งานไม่หาย
 
+### ตรวจ Remote หลังเปลี่ยน shell หรือ PATH
+
+Remote จำ shell และ `PATH` ตอนที่มันเริ่มไว้ เปลี่ยน shell แล้ว terminal ใหม่ใน Orca จึงยังเป็นตัวเดิมจนกว่าจะเริ่ม Remote ใหม่ ส่วน **Default shell** ใน Settings ใช้กับ terminal แบบ Local เท่านั้น
+
+ตรวจ ทุกบรรทัดต้องตรงกับ shell หลักของบัญชี ถ้าไม่ขึ้นอะไรแปลว่า Remote ไม่ได้เปิดอยู่
+
+```bash
+for p in $(pgrep -a -u "$(id -u)" -f '\.orca-remote/.*(orcad|daemon-entry)\.js'); do
+  ps eww -o command= -p "$p" | tr ' ' '\n' | grep '^SHELL='
+done
+dscl . -read "/Users/$(id -un)" UserShell
+```
+
+ถ้าไม่ตรง ให้เริ่มใหม่ **terminal และแชตทุกอันของบัญชีนี้ใน Orca จะหลุด** ดูงานที่ค้างด้วย `orca terminal list` และ `orca agent list` ก่อน คำสั่งนี้รอ 60 วินาทีแล้วค่อยปิด และทำงานแยกจาก Orca จึงสั่งจากในแชตได้
+
+```bash
+perl -MPOSIX -e 'fork && exit; setsid; sleep 60; exec "/usr/bin/pkill", "-u", $<, "-f", q{\.orca-remote/.*(orcad|daemon-entry)\.js}' </dev/null >/dev/null 2>&1
+```
+
+จากนั้นต่อ SSH target ใหม่ เปิด terminal แล้วรัน `echo $BASH_VERSION` ต้องขึ้นต้นด้วย 5 แชตเดิมเปิดต่อได้
+
 ### เปิดแอปบน Mac เครื่องนี้ให้เห็นงานเดียวกับ Remote
 
 งานที่เปิดแบบ **Local** ในแอปอยู่ที่ `~/Library/Application Support/orca` และหยุดเมื่อ log out จาก Mac ส่วนงานของ Remote อยู่ที่ `~/.orca` ไม่พบวิธี sync สองที่นี้ และอย่าคัดลอกหรือ symlink ให้ใช้โฟลเดอร์เดียวกัน
