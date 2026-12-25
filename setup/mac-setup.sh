@@ -294,7 +294,8 @@ user_font() {
         info "$user: ยังไม่มีฟอนต์ใน /Library/Fonts ข้ามการตั้งฟอนต์"; return 0
     fi
     info "$user: ฟอนต์ terminal"
-    [ "$user" != "$ME" ] || mode=""      # บัญชีเราเอง กด Allow ได้
+    # กด Allow ได้เฉพาะตอนรันจากหน้าจอของเราเอง ถ้าผ่าน SSH หรือ Orca จะรอหน้าต่างที่ไม่มีใครเห็น
+    if [ "$user" = "$ME" ] && [ "$(launchctl managername)" = Aqua ]; then mode=""; fi
     as_user "$user" /bin/bash "$STAGE/mac-font.sh" terminal $mode 2>&1 | sed 's/^/    /'
 }
 
