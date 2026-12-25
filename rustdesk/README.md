@@ -96,7 +96,7 @@ sudo "$RD" --option verification-method use-both-passwords     # ตั้ง
 
 ใครมีรหัสผ่านจะเห็นและคุมจอที่ใช้อยู่ได้ ไม่ว่าของใคร รวมถึง admin จึงให้รหัสเฉพาะคนที่ไว้ใจ ผู้ใช้ทั่วไปให้ใช้ SSH หรือ [Screen Sharing](../screen-sharing/README.md) แทน
 
-ทุกบัญชีใช้ ID เดียวกัน ถ้าล็อกอินหน้าจอค้างไว้หลายคน RustDesk อาจพาไปเข้าจอที่ล็อกอยู่ของอีกคน
+ทุกบัญชีใช้ ID เดียวกัน ถ้าล็อกอินหน้าจอค้างไว้หลายคน RustDesk อาจพาไปเข้าจอที่ล็อกอยู่ของอีกคน **อาการคือต่อได้แต่ขยับเมาส์ไม่ได้** แม้เปิดสิทธิ์ Accessibility แล้ว
 
 ```bash
 who | grep console                                        # ต้องมีคนเดียว
@@ -108,7 +108,10 @@ ps -axo user,command | grep '[R]ustDesk --server'         # ต้องมี�
 | ต้องการ | คำสั่ง |
 |---|---|
 | ปิดแค่ RustDesk ของ alice งานอื่นยังอยู่ | `sudo launchctl bootout gui/$(id -u alice)/com.carriez.RustDesk_server` |
+| เปิด RustDesk ของ alice กลับมา | `sudo launchctl bootstrap gui/$(id -u alice) /Library/LaunchAgents/com.carriez.RustDesk_server.plist` |
 | sign out alice งานที่ไม่ได้บันทึกจะหาย | `sudo launchctl bootout gui/$(id -u alice)` |
+
+ปิดแล้วต้องเปิดกลับเองก่อนต่อเข้าจอของ alice เพราะการล็อกอินกลับเข้า session เดิมไม่ได้เปิดให้ จะเปิดเองเฉพาะหลัง sign out แล้วล็อกอินใหม่ หรือหลัง reboot
 
 ใช้เสร็จให้ sign out ไม่ใช่สลับผู้ใช้ ถ้าไม่มีใครล็อกอิน RustDesk ยังต่อเข้าหน้า login ได้ แล้วใส่รหัสผ่านของบัญชีที่ต้องการ
 
