@@ -89,6 +89,7 @@ oh-my-posh print primary --config ~/.config/oh-my-posh/paradox.omp.json --shell 
 
 ## ข้อควรรู้
 
+- **ขึ้น `$LANG is empty` หรือ `setlocale: cannot change locale` ตอน SSH เข้ามา**: `~/.bashrc` เป็นชุดเก่า ให้รัน `mac-setup.sh user` ของบัญชีนั้นด้วยรุ่นล่าสุด แล้ว SSH เข้ามาใหม่
 - **ไอคอนเป็นสี่เหลี่ยม**: terminal ยังไม่ได้เลือก Nerd Font ดูข้อ 3
 - **แก้ธีมแล้วไม่เปลี่ยน**: เปิด shell ใหม่ หรือใช้ `oh-my-posh enable reload`
 - **ใน Orca ไม่มีตัวเดาคำสั่ง**: ตั้งใจปิด ble.sh ไว้ เพราะทำให้ Orca ไม่รู้ว่า shell พร้อม แล้ว Claude, Antigravity และ agent อื่นที่ Orca เปิดจะค้าง

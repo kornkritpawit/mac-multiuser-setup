@@ -454,6 +454,9 @@ cmd_check() {
         as_user "$user" test -x "/Users/$user/.local/bin/dsh" 2>/dev/null || out="$out"$'\n'"ยังไม่มี dsh"
         [ ! -x "$PREFIX/opt/rustup/bin/rustup" ] || as_user "$user" /bin/sh -c 'cd && ls .rustup/toolchains/*/bin/rustc' >/dev/null 2>&1 || out="$out"$'\n'"ยังไม่มี Rust"
         old=$(orca_old_shell "$user"); [ -z "$old" ] || out="$out"$'\n'"Orca remote ยังใช้ $old ต้องเริ่มใหม่ ดู orca/README.md"
+        # เหมือน SSH จากเครื่องที่ไม่ส่งค่าภาษามา
+        [ ! -x "$BASH_BIN" ] || [ -n "$(as_user "$user" env -i HOME="/Users/$user" USER="$user" PATH=/usr/bin:/bin "$BASH_BIN" -lc 'echo "${LANG-}"' </dev/null 2>/dev/null | tail -1)" ] ||
+            out="$out"$'\n'"ยังไม่ได้ตั้งภาษา (LANG) ใน ~/.bashrc SSH เข้ามาจะมีคำเตือน"
         ! ssh_blocked "$user" || out="$out"$'\n'"SSH เข้าไม่ได้ เพราะไม่อยู่ในรายชื่อของ Remote Login"
         in_group "$user" "$GROUP" || out="$out"$'\n'"ยังไม่อยู่ในกลุ่ม $GROUP จึงใช้โฟลเดอร์ร่วมไม่ได้"
         if [ -z "$out" ]; then ok "$user: โฟลเดอร์ร่วม, terminal, Rust และ dsh ครบ"
