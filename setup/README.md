@@ -12,7 +12,7 @@
 
 ## 1. ตั้งเครื่องใหม่
 
-ที่หน้าจอของเครื่องใหม่ สร้างบัญชีแรกซึ่งจะเป็น admin แล้วเปิด **System Settings → General → Sharing → Remote Login** จากนั้นทำต่อผ่าน SSH หรือ [Orca](../orca/README.md#1-ใช้จากคอมพิวเตอร์) ได้
+ที่หน้าจอของเครื่องใหม่ สร้างบัญชีแรกซึ่งจะเป็น admin แล้วเปิด **System Settings → General → Sharing → Remote Login** จากนั้นทำต่อผ่าน SSH ใช้ชื่อเครื่อง เช่น `alice@SERVER.local` แทน IP เพราะ IP เปลี่ยนได้ หรือ [Orca](../orca/README.md#1-ใช้จากคอมพิวเตอร์) ได้
 
 ### ให้ AI ทำให้
 
@@ -42,7 +42,7 @@ cd mac-multiuser-setup-main/setup
 
 | สคริปต์ทำให้ | ต้องทำเองที่หน้าจอ |
 |---|---|
-| ลง Homebrew และทุกอย่างใน [`Brewfile`](Brewfile) | ลง Xcode และ WireGuard จาก App Store และ RUS PDF Editor จากผู้พัฒนา |
+| ลง Homebrew และทุกอย่างใน [`Brewfile`](Brewfile) แล้วปลดการกักของ macOS ให้ตัวที่ Apple ตรวจแล้ว | ลง Xcode และ WireGuard จาก App Store และ RUS PDF Editor จากผู้พัฒนา |
 | ลงฟอนต์ให้ทุกบัญชี | login ในแต่ละแอป |
 | สร้างโฟลเดอร์ร่วม `/Users/Shared/workspace` และเพิ่มบัญชีเราเข้ากลุ่ม `workspace` | ออกแล้วเข้าใหม่ ถ้าเพิ่งถูกเพิ่มเข้ากลุ่ม |
 | ตั้งเครื่องไม่ให้หลับ และเปิดเองหลังไฟดับ | ไม่มี |

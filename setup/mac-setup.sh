@@ -113,6 +113,43 @@ setup_brew() {
     while IFS= read -r line; do [ -z "$line" ] || todo "ลงเอง: $line"; done <<< "$(missing_manual)"
 }
 
+# macOS กักโปรแกรมที่ brew เพิ่งโหลดไว้จนกว่าจะมีคนกด Open ที่หน้าจอ ถ้าเรียกผ่าน SSH หรือ Orca จะค้างเงียบๆ
+# พิมพ์ที่อยู่ของตัวที่ยังติดป้ายกักไว้ บิต 0x40 แปลว่ามีคนกดอนุญาตแล้ว แต่คำสั่งที่ไม่ใช่ .app อาจอนุญาตแล้วโดยป้ายไม่เปลี่ยน
+flagged_programs() {
+    local line name f q
+    while IFS= read -r line; do
+        case $line in cask\ *) name=${line#*\"}; name=${name%%\"*} ;; *) continue ;; esac
+        case $line in
+            *"# app: "*) set -- "/Applications/${line##*# app: }.app" ;;
+            *)           set -- "$PREFIX/Caskroom/${name##*/}"/*/* ;;
+        esac
+        for f in "$@"; do
+            q=$(xattr -p com.apple.quarantine "$f" 2>/dev/null) || continue
+            [ -d "$f" ] || [ -x "$f" ] || continue
+            [ $(( 0x${q%%;*} & 0x40 )) -ne 0 ] || echo "$f"
+        done
+    done < "$HERE/Brewfile"
+}
+
+# คำสั่งที่ถูกกักจะค้าง จึงรอแค่ 5 วินาที
+runs_ok() { perl -e 'alarm 5; exec @ARGV or exit 1' "$1" --version </dev/null >/dev/null 2>&1; }
+
+# ปลดเฉพาะตัวที่ลายเซ็นถูกต้องและ Apple ตรวจแล้ว (notarized) ตัวอื่นให้เจ้าของเครื่องเปิดเองที่หน้าจอ
+release_held() {
+    local f released=no
+    while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        if codesign --verify --strict -R="notarized" "$f" 2>/dev/null; then
+            info "ปลดการกักของ macOS: $f"
+            if run sudo -n xattr -dr com.apple.quarantine "$f"; then released=yes; else todo "เปิดที่หน้าจอหนึ่งครั้งแล้วกด Open: $f"; fi
+        elif [ -d "$f" ] || ! runs_ok "$f"; then
+            todo "เปิดที่หน้าจอหนึ่งครั้งแล้วกด Open: $f"
+        fi
+    done <<< "$(flagged_programs)"
+    # ตัวที่เคยถูกเรียกไปแล้วยังรอคำตอบจากหน้าต่างเก่า แม้ปลดแล้วก็ยังค้าง ปิดตัวแสดงหน้าต่าง แล้ว macOS จะเปิดใหม่เอง
+    [ "$released" = no ] || run sudo -n pkill -9 -x CoreServicesUIAgent || true
+}
+
 # ถ้าไม่ระบุ interface "vnstat -l" จะจับ gif0 ซึ่งไม่มีข้อมูลวิ่ง จึงชี้ไปที่ตัวที่ออกเน็ตอยู่ ไม่แก้ถ้าตั้งไว้แล้ว
 setup_vnstat() {
     local conf=$PREFIX/etc/vnstat.conf i
@@ -327,6 +364,7 @@ cmd_machine() {
     dseditgroup -o checkmember -m "$ME" admin >/dev/null || die "$ME ไม่ใช่ admin"
     need_sudo
     setup_brew
+    release_held
     setup_vnstat
     info "ฟอนต์"
     run "$REPO/font/mac-font.sh" install
@@ -348,6 +386,9 @@ cmd_check() {
     if [ -x "$PREFIX/bin/brew" ]; then ok "Homebrew เป็นของ $(stat -f %Su "$PREFIX")"; else bad "ยังไม่มี Homebrew"; fi
     line=$(missing_lines; missing_manual)
     if [ -z "$line" ]; then ok "แอปและเครื่องมือครบตาม Brewfile"; else bad "ยังไม่ได้ลง"; echo "$line" | sed 's/^/        /'; fi
+    line=$(flagged_programs | while IFS= read -r user; do [ -d "$user" ] || runs_ok "$user" || echo "$user"; done)
+    if [ -z "$line" ]; then ok "ไม่มีคำสั่งที่ macOS กักไว้"
+    else bad "macOS กักไว้ เรียกผ่าน SSH หรือ Orca แล้วจะค้าง รัน machine หรือเปิดที่หน้าจอแล้วกด Open"; echo "$line" | sed 's/^/        /'; fi
     if [ -f "$FONT_FILE" ]; then ok "ฟอนต์อยู่ใน /Library/Fonts"; else bad "ยังไม่มีฟอนต์ใน /Library/Fonts"; fi
     if [ "$(pmset -g custom | awk '$1 == "sleep" {print $2}' | sort -u)" = 0 ]; then ok "เครื่องไม่หลับเอง"; else bad "เครื่องยังหลับเองได้"; fi
     if [[ $(ls -lde "$SHARE" 2>/dev/null) == *"group:$GROUP allow"*"file_inherit,directory_inherit"* ]]; then ok "โฟลเดอร์ร่วม $SHARE พร้อมใช้"

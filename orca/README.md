@@ -66,16 +66,30 @@ perl -MPOSIX -e 'fork && exit; setsid; sleep 60; exec "/usr/bin/pkill", "-u", $<
 
 ### agent ที่ Orca เปิดค้าง ไม่ขึ้นอะไร
 
-ถ้าหน้าต่างขึ้น prompt แล้วแต่ Claude หรือ Antigravity ไม่เริ่ม มักเป็นเพราะ `~/.bashrc` โหลด ble.sh ใน Orca ตรวจด้วย `echo $BLE_VERSION` ใน terminal ของ Orca ต้องว่าง ถ้าไม่ว่าง ให้รัน `mac-setup.sh user` ของบัญชีนั้นด้วยรุ่นล่าสุด หรือปิดไว้ก่อนแล้วเปิด terminal ใหม่
+SSH เข้ามาจาก terminal ที่ไม่ใช่ Orca แล้วลองเรียกตรงๆ รอแค่ 10 วินาที
 
 ```bash
-mv ~/.local/share/blesh ~/.local/share/blesh.off
+perl -e 'alarm 10; exec @ARGV' /opt/homebrew/bin/claude --version
 ```
 
-ลองว่า Orca สั่งงานได้ ต้องเห็น `READY-42`
+| ผล | สาเหตุ | แก้ |
+|---|---|---|
+| เงียบแล้วขึ้น `Alarm clock` | macOS กักโปรแกรมที่เพิ่งลงไว้ รอให้กด **Open** ที่หน้าจอ | รัน `./setup/mac-setup.sh machine` หรือกด Open ที่หน้าจอ |
+| ขึ้นเลขรุ่น แต่ใน Orca ยังค้างที่ prompt | `~/.bashrc` โหลด ble.sh ใน Orca ทำให้ Orca ไม่รู้ว่า shell พร้อม | รัน `./setup/mac-setup.sh user` ของบัญชีนั้นด้วยรุ่นล่าสุด |
+
+ลองหลังแก้ ต้องเห็น `READY-42`
 
 ```text
 orca terminal create --title test --command 'echo READY-$((40+2))' --focus
+```
+
+**แก้การกักทีละตัว** ตรวจลายเซ็นก่อนเสมอ ถ้าบรรทัดแรกไม่ผ่านให้หยุด แล้วเปิดที่หน้าจอแทน บรรทัดสุดท้ายยกเลิกหน้าต่างเก่าที่ค้าง ถ้าไม่ทำ โปรแกรมจะยังค้างแม้ปลดแล้ว
+
+```bash
+f=$(readlink -f /opt/homebrew/bin/claude)
+codesign --verify --strict -R="notarized" "$f" &&
+  sudo xattr -dr com.apple.quarantine "$f" &&
+  sudo pkill -9 -x CoreServicesUIAgent
 ```
 
 ### เปิดแอปบน Mac เครื่องนี้ให้เห็นงานเดียวกับ Remote
