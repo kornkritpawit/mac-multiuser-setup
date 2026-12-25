@@ -20,7 +20,7 @@ cask "stablyai/orca/orca"     # app: Orca
 cask "chatgpt"                # app: ChatGPT
 cask "claude"                 # app: Claude
 cask "deepseek-harness"       # app: DeepSeek Harness
-cask "claude-code"
+cask "claude-code@latest"      # ตัวธรรมดาออกช้ากว่า Orca จึงอาจแจ้งว่าใช้โมเดลใหม่ไม่ได้
 cask "copilot-cli"
 cask "antigravity-cli"
 
@@ -70,6 +70,7 @@ brew "pkgconf"
 
 # --- เครื่องมือทั่วไป ---
 brew "vnstat"                 # ดูความเร็วเน็ตสดด้วย vnstat -l
+brew "htop"                   # ดู CPU และ RAM ของแต่ละโปรเซส
 brew "coreutils"
 brew "findutils"
 brew "gawk"

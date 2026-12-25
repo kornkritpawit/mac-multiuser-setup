@@ -87,7 +87,7 @@ orca terminal create --title test --command 'echo READY-$((40+2))' --focus
 
 ```bash
 f=$(readlink -f /opt/homebrew/bin/claude)
-codesign --verify --strict -R="notarized" "$f" &&
+codesign --verify --strict --check-notarization -R="notarized" "$f" &&
   sudo xattr -dr com.apple.quarantine "$f" &&
   sudo pkill -9 -x CoreServicesUIAgent
 ```
@@ -240,6 +240,7 @@ orca pair revoke DEVICE_ID
 
 | อาการ | วิธีแก้ |
 |---|---|
+| Orca แนะนำให้รัน `brew uninstall --cask claude-code && brew install --cask claude-code@latest` | Claude ของกลางเก่ากว่าที่โมเดลใหม่ต้องใช้ ผู้ใช้ทั่วไปรันเองไม่ได้และใช้รุ่นเดิมต่อได้ ให้ผู้ดูแล[สลับหรืออัปเดตให้](../setup/README.md#ผู้ใช้ทั่วไปขอลงโปรแกรม)ครั้งเดียว |
 | มือถือเข้าไม่ได้หลัง Orca อัปเดตหรือ reboot | รัน `orca-mobile status` ถ้าบอกว่า Remote ยังไม่เปิด ให้ต่อ SSH target จากคอมพิวเตอร์ ถ้าบอกว่าเป็นรุ่นเก่า ให้ผู้ดูแลรัน `sudo ./orca-mobile.sh update` |
 | `orca-mobile logs` ขึ้น `No SSH runtime for this connection` | proxy ปกติ แต่ Remote ยังไม่เปิด หรือหยุดเองเพราะว่างเกิน 15 นาที ให้ต่อ SSH target จากคอมพิวเตอร์ |
 | `orca-mobile logs` ขึ้น `Waiting for` และ `can't assign requested address` | VPN ยังไม่เปิด หรือ IP เปลี่ยน proxy จะลองใหม่ทุก 10 วินาที ถ้า IP เปลี่ยนให้ `setup` ซ้ำ |

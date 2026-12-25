@@ -80,7 +80,7 @@ missing_lines() {
         case $line in
             *"# app: "*) [ ! -d "/Applications/${line##*# app: }.app" ] || continue ;;
             brew\ *)     [ ! -d "$PREFIX/Cellar/$name" ] || continue ;;
-            cask\ *)     [ ! -d "$PREFIX/Caskroom/$name" ] && [ ! -d "$PREFIX/Caskroom/$name@latest" ] || continue ;;     # เช่น claude-code@latest แทน claude-code ได้
+            cask\ *)     [ ! -d "$PREFIX/Caskroom/${name%@latest}" ] && [ ! -d "$PREFIX/Caskroom/${name%@latest}@latest" ] || continue ;;     # claude-code กับ claude-code@latest ลงคู่กันไม่ได้ มีตัวไหนก็พอ
         esac
         echo "$line"
     done < "$HERE/Brewfile"
@@ -123,7 +123,8 @@ flagged_programs() {
         case $line in cask\ *) name=${line#*\"}; name=${name%%\"*} ;; *) continue ;; esac
         case $line in
             *"# app: "*) set -- "/Applications/${line##*# app: }.app" ;;
-            *)           set -- "$PREFIX/Caskroom/${name##*/}"/*/* "$PREFIX/Caskroom/${name##*/}@latest"/*/* ;;
+            *)           name=${name##*/}; name=${name%@latest}
+                         set -- "$PREFIX/Caskroom/$name"/*/* "$PREFIX/Caskroom/$name@latest"/*/* ;;
         esac
         for f in "$@"; do
             q=$(xattr -p com.apple.quarantine "$f" 2>/dev/null) || continue
@@ -141,7 +142,7 @@ release_held() {
     local f released=no
     while IFS= read -r f; do
         [ -n "$f" ] || continue
-        if codesign --verify --strict -R="notarized" "$f" 2>/dev/null; then
+        if codesign --verify --strict --check-notarization -R="notarized" "$f" 2>/dev/null; then     # ไฟล์ที่เพิ่งโหลดต้องถาม Apple ออนไลน์
             info "ปลดการกักของ macOS: $f"
             if run sudo -n xattr -dr com.apple.quarantine "$f"; then released=yes; else todo "เปิดที่หน้าจอหนึ่งครั้งแล้วกด Open: $f"; fi
         elif [ -d "$f" ] || ! runs_ok "$f"; then
