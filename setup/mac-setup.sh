@@ -78,7 +78,7 @@ missing_lines() {
         case $line in
             *"# app: "*) [ ! -d "/Applications/${line##*# app: }.app" ] || continue ;;
             brew\ *)     [ ! -d "$PREFIX/Cellar/$name" ] || continue ;;
-            cask\ *)     [ ! -d "$PREFIX/Caskroom/$name" ] || continue ;;
+            cask\ *)     [ ! -d "$PREFIX/Caskroom/$name" ] && [ ! -d "$PREFIX/Caskroom/$name@latest" ] || continue ;;     # เช่น claude-code@latest แทน claude-code ได้
         esac
         echo "$line"
     done < "$HERE/Brewfile"
@@ -121,7 +121,7 @@ flagged_programs() {
         case $line in cask\ *) name=${line#*\"}; name=${name%%\"*} ;; *) continue ;; esac
         case $line in
             *"# app: "*) set -- "/Applications/${line##*# app: }.app" ;;
-            *)           set -- "$PREFIX/Caskroom/${name##*/}"/*/* ;;
+            *)           set -- "$PREFIX/Caskroom/${name##*/}"/*/* "$PREFIX/Caskroom/${name##*/}@latest"/*/* ;;
         esac
         for f in "$@"; do
             q=$(xattr -p com.apple.quarantine "$f" 2>/dev/null) || continue
