@@ -1,5 +1,5 @@
-# ทุกอย่างที่ลงบน Mac เครื่องนี้ สำรวจเมื่อ 2026-12-24 ใช้กับ ./mac-setup.sh machine
-# ไม่ใช้ตัวไหน ใส่ # หน้าบรรทัดนั้น ถ้าลงอะไรเพิ่มในเครื่อง ให้เพิ่มที่นี่ด้วย
+# ชุดกลางที่ทุกเครื่องต้องมี ใช้กับ ./mac-setup.sh machine ไม่ใช้ตัวไหน ใส่ # หน้าบรรทัดนั้น
+# ไม่ใส่แอปที่ผู้ใช้คนใดคนหนึ่งลงไว้ใช้เอง เช่น terminal, ตัวปรับคีย์บอร์ด หรือตัวแสดงภาษา
 # ไม่ใส่ Docker และ Colima โดยตั้งใจ ลงเมื่อเจ้าของเครื่องสั่งเท่านั้น ดู docker/README.md
 # Orca ต้องใส่ชื่อเต็ม เพราะ cask ชื่อ "orca" เฉยๆ เป็นคนละโปรแกรม
 #
@@ -10,10 +10,7 @@
 cask "google-chrome"          # app: Google Chrome
 cask "visual-studio-code"     # app: Visual Studio Code
 cask "rustdesk"               # app: RustDesk
-cask "ghostty"                # app: Ghostty
 cask "iterm2"                 # app: iTerm
-cask "karabiner-elements"     # app: Karabiner-Elements
-cask "showyedge"              # app: ShowyEdge
 # manual: Xcode | App Store แล้วทำตาม ios-build/README.md
 # manual: WireGuard | App Store
 # manual: RUS PDF Editor | เว็บผู้พัฒนา
@@ -72,6 +69,7 @@ brew "nasm"
 brew "pkgconf"
 
 # --- เครื่องมือทั่วไป ---
+brew "vnstat"                 # ดูความเร็วเน็ตสดด้วย vnstat -l
 brew "coreutils"
 brew "findutils"
 brew "gawk"

@@ -113,6 +113,16 @@ setup_brew() {
     while IFS= read -r line; do [ -z "$line" ] || todo "ลงเอง: $line"; done <<< "$(missing_manual)"
 }
 
+# ถ้าไม่ระบุ interface "vnstat -l" จะจับ gif0 ซึ่งไม่มีข้อมูลวิ่ง จึงชี้ไปที่ตัวที่ออกเน็ตอยู่ ไม่แก้ถ้าตั้งไว้แล้ว
+setup_vnstat() {
+    local conf=$PREFIX/etc/vnstat.conf i
+    grep -q '^;Interface ""' "$conf" 2>/dev/null || return 0
+    i=$(route -n get default 2>/dev/null | awk '/interface:/ {print $2}')
+    case $i in en[0-9]*) ;; *) return 0 ;; esac     # ต่อผ่าน VPN อยู่ จะไม่รู้ว่าตัวจริงคือตัวไหน
+    info "vnstat: ใช้ $i"
+    run as_user "$(stat -f %Su "$PREFIX")" sed -i '' "s/^;Interface \"\"/Interface \"$i\"/" "$conf"
+}
+
 # ---------- RustDesk ----------
 
 # บางตัวเลือกที่ RustDesk ไม่รู้จักจะเปิดหน้าต่างแอปค้างไว้ จึงจำกัดเวลา
@@ -312,6 +322,7 @@ cmd_machine() {
     dseditgroup -o checkmember -m "$ME" admin >/dev/null || die "$ME ไม่ใช่ admin"
     need_sudo
     setup_brew
+    setup_vnstat
     info "ฟอนต์"
     run "$REPO/font/mac-font.sh" install
     info "ไม่ให้เครื่องหลับ และเปิดเองหลังไฟดับ"

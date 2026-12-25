@@ -1,6 +1,6 @@
 # ตั้ง Mac เครื่องใหม่ และเพิ่มผู้ใช้
 
-สคริปต์เดียวลง Homebrew กับแอปชุดเดียวกับเครื่องปัจจุบัน แล้วตั้ง RustDesk, terminal, ฟอนต์ และโฟลเดอร์ร่วมให้ รันซ้ำได้ ของที่มีแล้วจะข้ามให้
+สคริปต์เดียวลง Homebrew กับแอปชุดกลาง แล้วตั้ง RustDesk, terminal, ฟอนต์ และโฟลเดอร์ร่วมให้ รันซ้ำได้ ของที่มีแล้วจะข้ามให้
 
 | คำสั่ง | ใช้เมื่อ |
 |---|---|
@@ -45,7 +45,7 @@ cd mac-multiuser-setup-main/setup
 | ลง Homebrew และทุกอย่างใน [`Brewfile`](Brewfile) | ลง Xcode และ WireGuard จาก App Store และ RUS PDF Editor จากผู้พัฒนา |
 | ลงฟอนต์ให้ทุกบัญชี | login ในแต่ละแอป |
 | สร้างโฟลเดอร์ร่วม `/Users/Shared/workspace` และเพิ่มบัญชีเราเข้ากลุ่ม `workspace` | ออกแล้วเข้าใหม่ ถ้าเพิ่งถูกเพิ่มเข้ากลุ่ม |
-| ตั้งเครื่องไม่ให้หลับ และเปิดเองหลังไฟดับ | อนุญาต Karabiner-Elements ตามที่แอปแจ้ง |
+| ตั้งเครื่องไม่ให้หลับ และเปิดเองหลังไฟดับ | ไม่มี |
 | ตรวจว่าใครเข้าจากระยะไกลได้บ้าง | ตั้ง Remote Login และ Screen Sharing ตาม[ข้อ 2](#2-จำกัดคนที่เข้าจากระยะไกล) |
 | ตั้งเซิร์ฟเวอร์ RustDesk จาก `rustdesk.conf` | ติดตั้ง service, เปิดสิทธิ์ 2 อย่าง และตั้งรหัสผ่าน ตาม[คู่มือ RustDesk](../rustdesk/README.md#1-ตั้งครั้งแรก) |
 | ลง Rust และ `dsh` ในบัญชีเรา | ใส่ gateway และ token ตาม[คู่มือ dsh](../dsh/README.md#2-ตั้ง-gateway) |
@@ -88,7 +88,7 @@ cd mac-multiuser-setup-main/setup
 | โฟลเดอร์ร่วม | เพิ่มเข้ากลุ่ม `workspace` ให้ใช้ `/Users/Shared/workspace` ได้ ถ้ายังไม่มีโฟลเดอร์จะสร้างให้ อ่าน[ข้อควรรู้](../share-user/README.md#ข้อควรรู้)ก่อนวางไฟล์ |
 | shell | เปลี่ยน shell หลักเป็น bash จาก Homebrew แล้วตั้ง `~/.bash_profile` และ `~/.bashrc` จาก [`dev-tool`](../dev-tool/README.md#2-ตั้ง-shell-ผู้ใช้แต่ละคน) ให้เจอเครื่องมือของ Homebrew |
 | prompt | ธีม Oh My Posh, ble.sh และ alias จาก [`terminal-setup`](../terminal-setup/README.md) |
-| ฟอนต์ | `CaskaydiaMono Nerd Font` ใน Terminal, VS Code และ Ghostty |
+| ฟอนต์ | `CaskaydiaMono Nerd Font` ใน Terminal และ VS Code รวมถึง Ghostty ถ้ามีคนลงไว้ |
 | Rust | `stable` พร้อม `clippy` และ `rustfmt` ใน home ของคนนั้น ราว 450 MB ถ้ามี toolchain อยู่แล้วจะไม่แตะ |
 | `dsh` | ลงใน home ของคนนั้น ราว 750 MB ต่อบัญชี ถ้ามีอยู่แล้วจะไม่เปลี่ยนรุ่น เจ้าของบัญชี[ใส่ gateway และ token เอง](../dsh/README.md#2-ตั้ง-gateway) |
 | RustDesk | ไม่ต้องตั้ง ดึงค่ากลางเองตอนล็อกอินหน้าจอ |
@@ -105,6 +105,7 @@ cd mac-multiuser-setup-main/setup
 
 ## ข้อควรรู้
 
-- **ลงแอปเพิ่มในเครื่อง**: เพิ่มใน `Brewfile` ด้วย เครื่องต่อไปจะได้เหมือนกัน
+- **ลงแอปเพิ่มในเครื่อง**: ถ้าเป็นของที่ทุกเครื่องควรมี ให้เพิ่มใน `Brewfile` ด้วย แอปที่ใช้คนเดียวไม่ต้องใส่
+- **ดูความเร็วเน็ตสด**: `vnstat -l` กด Ctrl+C เพื่อหยุดและดูสรุป สคริปต์ตั้งให้ดู interface ที่ออกเน็ตอยู่ตอนตั้งเครื่อง ถ้าย้ายจาก Wi-Fi ไปสาย LAN ให้ระบุเอง เช่น `vnstat -l -i en0` หรือแก้ `/opt/homebrew/etc/vnstat.conf`
 - **Homebrew มีเจ้าของได้บัญชีเดียว**: ถ้าเจ้าของไม่ใช่บัญชีเรา สคริปต์จะรัน `brew` ในนามเจ้าของให้ อย่ารัน `brew install` ข้ามบัญชีเอง
 - **แอปที่มีอยู่แล้ว**: ข้ามให้ ไม่ว่าลงมาทางไหน และไม่อัปเดตให้
