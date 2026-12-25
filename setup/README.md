@@ -77,7 +77,7 @@ cd mac-multiuser-setup-main/setup
 | สวิตช์ | ตั้งเป็น | ใครเข้าได้ |
 |---|---|---|
 | **Remote Management** | **ปิด** | ไม่มี |
-| **Remote Login** (SSH) | เปิด, *Only these users* | `Administrators` ส่วนผู้ใช้ใหม่ `mac-user.sh add` เพิ่มให้เอง |
+| **Remote Login** (SSH) | เปิด, *All users* | ทุกบัญชี เพราะเป็นเครื่องสำหรับ dev ถ้าเลือก *Only these users* สคริปต์เพิ่มผู้ใช้ใหม่เข้ารายชื่อให้เอง |
 | **Screen Sharing** | เปิด, *All users* หรือ *Only these users* | ต้องรู้รหัสผ่านของบัญชีตัวเอง และได้หน้าจอของตัวเอง เลือก *Only these users* ถ้าไม่อยากให้ทุกคนเปิดหน้าจอค้างไว้กิน RAM |
 | ↳ Anyone may request permission to control screen | **ปิด** | |
 | ↳ VNC viewers may control screen with password | **ปิด** | |
@@ -108,7 +108,7 @@ cd mac-multiuser-setup-main/setup
 | `dsh` | ลงใน home ของคนนั้น ราว 750 MB ต่อบัญชี ถ้ามีอยู่แล้วจะไม่เปลี่ยนรุ่น เจ้าของบัญชี[ใส่ gateway และ token เอง](../dsh/README.md#2-ตั้ง-gateway) |
 | RustDesk | ไม่ต้องตั้ง ดึงค่ากลางเองตอนล็อกอินหน้าจอ |
 
-`~/.bash_profile` และ `~/.bashrc` ที่ตั้งไว้แล้วจะไม่ถูกแก้ แต่**ฟอนต์และ shell หลักจะเปลี่ยน** ค่าใน `~/.zshrc` เดิมจะไม่ถูกใช้และไม่ย้ายมาให้ จึงควรถามเจ้าของบัญชีเดิมก่อน คำสั่งนี้ไม่ได้ลง SSH key และไม่ได้เปิดสิทธิ์ SSH ให้
+`~/.bash_profile` และ `~/.bashrc` ที่ตั้งไว้แล้วจะไม่ถูกแก้ แต่**ฟอนต์และ shell หลักจะเปลี่ยน** ค่าใน `~/.zshrc` เดิมจะไม่ถูกใช้และไม่ย้ายมาให้ จึงควรถามเจ้าของบัญชีเดิมก่อน คำสั่งนี้เปิดให้ SSH ได้ แต่ไม่ได้ลง SSH key ให้
 
 ## 4. ตรวจผล
 

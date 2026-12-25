@@ -13,7 +13,7 @@ Docker ต้องใช้ Linux บน Mac จึงต้องมี VM เ
 | [Colima กลาง](#3-colima-กลาง) | ตัวเดียว | ทุกคนในกลุ่ม `dockershare` | ทีมที่ `compose up/down` stack เดียวกันใน `workspace` |
 | [Docker Desktop](#4-docker-desktop) | คนละตัว | คนที่ล็อกอินหน้าจอ | คนที่ต้องการหน้าต่างโปรแกรม |
 
-ทดสอบแล้วแค่ไหน: ข้อ 2 มาจาก branch `archive` ส่วนข้อ 1, 3 และ 4 เขียนจากเอกสาร ยังไม่ได้ลองบนเครื่องจริง
+ทดสอบแล้วแค่ไหน: ข้อ 2 ลองบน Mac mini จริงแล้วทั้ง `run`, `build`, `compose`, mount และเปิดพอร์ต ส่วนข้อ 1, 3 และ 4 เขียนจากเอกสาร ยังไม่ได้ลองบนเครื่องจริง
 
 ## 1. สั่งไปที่เครื่อง Linux
 
@@ -64,7 +64,7 @@ brew install colima docker docker-buildx docker-compose
 ผู้ใช้แต่ละคน[ตั้งให้เจอ plugin](#ให้-docker-เจอ-buildx-และ-compose) แล้วเปิด VM ของตัวเอง
 
 ```bash
-colima start --cpu 2 --memory 2 --disk 20 --vm-type vz
+colima start --cpu 2 --memory 2 --disk 20 --vm-type vz --ssh-config=false     # ครั้งต่อไปพิมพ์แค่ colima start
 docker run --rm busybox echo ok
 colima stop                      # คืน RAM เมื่อเลิกใช้
 ```

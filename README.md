@@ -41,7 +41,7 @@ Mac mini (Apple silicon) macOS 27.3.1 และ macOS 27.3 VM เมื่อ 20
 | RustDesk | บนเครื่องจริง: สิทธิ์เป็นของทั้งเครื่อง, 3 บัญชีมีค่าตรงกับ root, ต่อเข้าหน้า login ได้, เปลี่ยนค่าด้วย `--option` แล้วลงทั้ง root และบัญชีที่ล็อกอินอยู่ ยังไม่ได้ลองบัญชีที่เพิ่งสร้าง และคำสั่งปิด RustDesk ของคนอื่น |
 | Orca | SSH target ใช้งานจริงบนเครื่องจริงด้วยบัญชี admin, `orca-mobile.sh` ทุกคำสั่งรันบน IP ของ VPN จริง แต่ลงใน session ของผู้ใช้แทน LaunchDaemon และใช้ client แบบ CLI ในเครื่องเดียวกัน ยังไม่ได้ลองรันด้วย sudo, หลายบัญชีพร้อมกัน, มือถือจริง, Relay และ Orca Server |
 | DeepSeek Harness | ลง `dsh` 0.3.0-rc.4 บนเครื่องจริง, Orca เห็นโมเดล, ตัวอย่าง config ส่ง token และ effort ถูกต้องไปที่ gateway จำลอง ยังไม่ได้ลองกับ gateway จริงและแชตใน Orca |
-| Docker | ตรวจรูปแบบไฟล์ plist และชื่อตัวเลือกของ Colima 0.10.3 เท่านั้น ยังไม่ได้ลงหรือรันบนเครื่องจริง |
+| Docker | Colima 0.10.3 รายคนบนเครื่องจริง: `run`, `build`, `compose`, mount, เปิดพอร์ต และปิดแล้วคืน RAM ส่วน Colima กลางตรวจแค่รูปแบบไฟล์ plist |
 
 ทั้งสองไฟล์ไม่ยอมรันบนเครื่องจริง ใช้ macOS VM เช่นจาก [Tart](https://github.com/openai/tart)
 

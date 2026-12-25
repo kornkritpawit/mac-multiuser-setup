@@ -3,6 +3,7 @@
 # เครื่องมือจาก Homebrew ที่ผู้ดูแลลงไว้ ส่วนของที่แต่ละคนลงเองอยู่ใน home
 # ส่วนนี้ต้องอยู่บนสุดและห้ามพิมพ์ข้อความ เพราะ "ssh เครื่อง คำสั่ง" กับ scp ก็อ่านด้วย
 eval "$(/opt/homebrew/bin/brew shellenv bash)"
+export LANG="${LANG:-en_US.UTF-8}"          # SSH จากบางเครื่องไม่ส่งมา แล้ว ble.sh กับภาษาไทยจะมีปัญหา
 export NPM_CONFIG_PREFIX="$HOME/.local"     # npm install -g ลง home แทน /opt/homebrew
 export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
 export ANDROID_HOME="$HOME/Library/Android/sdk"

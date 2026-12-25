@@ -218,14 +218,24 @@ cmd_user() {
     [ -n "$user" ] || die "วิธีใช้: user USER"
     need_sudo
     [[ $user =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ ]] && [ "$(user_uid "$user")" -ge 501 ] 2>/dev/null || die "ไม่มีผู้ใช้ $user"
-    if [ "$DRY" = yes ]; then echo "+ สร้าง $SHARE ถ้ายังไม่มี เพิ่ม $user เข้ากลุ่ม $GROUP ตั้ง bash, prompt และฟอนต์ terminal แล้วลง Rust กับ dsh"; return 0; fi
+    if [ "$DRY" = yes ]; then echo "+ เปิดให้ $user SSH ได้ สร้าง $SHARE ถ้ายังไม่มี เพิ่มเข้ากลุ่ม $GROUP ตั้ง bash, prompt และฟอนต์ terminal แล้วลง Rust กับ dsh"; return 0; fi
     stage
+    user_ssh "$user"    || failed="$failed SSH"
     user_shared "$user" || failed="$failed โฟลเดอร์ร่วม"
     user_font "$user"  || failed="$failed ฟอนต์"
     user_rust "$user"  || failed="$failed Rust"
     user_dsh "$user"   || failed="$failed dsh"
     user_shell "$user" || failed="$failed shell"     # ท้ายสุด เพราะ Orca ที่เปิดอยู่จะใช้ shell ไม่ตรงกันจนกว่าจะเริ่มใหม่
     [ -z "$failed" ] || { echo "$user: ยังไม่สำเร็จ:$failed" >&2; return 1; }
+}
+
+# เครื่องสำหรับ dev ทุกบัญชีต้อง SSH ได้ ถ้าไม่มีกลุ่มนี้แปลว่า Remote Login เปิดให้ All users อยู่แล้ว
+SSH_GROUP=com.apple.access_ssh
+ssh_blocked() { dscl . -read "/Groups/$SSH_GROUP" PrimaryGroupID >/dev/null 2>&1 && ! in_group "$1" "$SSH_GROUP"; }
+user_ssh() {
+    ssh_blocked "$1" || return 0
+    info "$1: เปิดให้ SSH ได้"
+    sudo -n dseditgroup -o edit -a "$1" -t user "$SSH_GROUP"
 }
 
 # init รันซ้ำได้ ถ้ามีโฟลเดอร์แล้วจะแค่ตั้งสิทธิ์ให้ถูก ไม่แตะไฟล์ข้างใน
@@ -258,6 +268,10 @@ if [ -x "$prefix/bin/oh-my-posh" ]; then
     add .bashrc 'oh-my-posh init' "$stage/bashrc-terminal" "prompt"
 else
     echo "    ยังไม่มี Oh My Posh ข้าม prompt"
+fi
+if grep -q '>>> mac-multiuser-setup$' .bashrc 2>/dev/null && ! grep -q 'export LANG=' .bashrc; then
+    perl -i -pe 'print "export LANG=\"\${LANG:-en_US.UTF-8}\"\n" if /^export NPM_CONFIG_PREFIX=/' .bashrc
+    echo "    เพิ่มค่าภาษาใน ~/.bashrc"
 fi
 # บัญชีที่ตั้งก่อน 2026-12-25 โหลด ble.sh ใน Orca ด้วย ทำให้ agent ที่ Orca เปิดค้าง
 if grep -qF 'if [[ -r ~/.local/share/blesh/ble.sh ]]' .bashrc 2>/dev/null; then
@@ -346,13 +360,11 @@ SH
 remote_problems() {
     local prefs=/Library/Preferences/com.apple.RemoteManagement
     listening()   { nc -z -G 2 127.0.0.1 "$1" >/dev/null 2>&1; }
-    limited()     { dscl . -read "/Groups/$1" PrimaryGroupID >/dev/null 2>&1; }   # ไม่มีกลุ่ม แปลว่าเปิดให้ทุกบัญชี
     switched_on() { [ "$(sudo -n defaults read "$prefs" "$1" 2>/dev/null)" = 1 ]; }
     if listening 3283 || [ -e "/Library/Application Support/Apple/Remote Desktop/RemoteManagement.launchd" ]; then
         echo "Remote Management เปิดอยู่ ผู้ใช้อื่นอาจดูหรือคุมจอของ admin ได้ ให้ปิด"
     fi
-    if ! listening 22; then echo "Remote Login ปิดอยู่ จึง SSH เข้าไม่ได้"
-    elif ! limited com.apple.access_ssh; then echo "Remote Login เปิดให้ทุกบัญชี ให้เลือก Only these users"; fi
+    listening 22 || echo "Remote Login ปิดอยู่ จึง SSH เข้าไม่ได้"
     if listening 5900; then
         ! switched_on ScreenSharingReqPermEnabled || echo "Screen Sharing: ปิด Anyone may request permission to control screen"
         ! switched_on VNCLegacyConnectionsEnabled || echo "Screen Sharing: ปิด VNC viewers may control screen with password"
@@ -426,7 +438,7 @@ cmd_check() {
     if [[ $(ls -lde "$SHARE" 2>/dev/null) == *"group:$GROUP allow"*"file_inherit,directory_inherit"* ]]; then ok "โฟลเดอร์ร่วม $SHARE พร้อมใช้"
     else bad "โฟลเดอร์ร่วม $SHARE ยังไม่มีหรือสิทธิ์ไม่ครบ แก้ด้วย sudo share-user/mac-user.sh init"; fi
     line=$(remote_problems)
-    if [ -z "$line" ]; then ok "Remote Login จำกัดคนเข้าแล้ว และไม่มีทางดูจอของคนอื่นโดยไม่ได้รับอนุญาต"
+    if [ -z "$line" ]; then ok "Remote Login เปิดอยู่ และไม่มีทางดูจอของคนอื่นโดยไม่ได้รับอนุญาต"
     else bad "การเข้าจากระยะไกลยังตั้งไม่ครบ ดู setup/README.md ข้อ 2"; echo "$line" | sed 's/^/        /'; fi
     if rd_service; then ok "RustDesk service ลงแล้ว"; else bad "RustDesk service ยังไม่ได้ลง"; fi
     case $(rd_permissions) in
@@ -442,6 +454,7 @@ cmd_check() {
         as_user "$user" test -x "/Users/$user/.local/bin/dsh" 2>/dev/null || out="$out"$'\n'"ยังไม่มี dsh"
         [ ! -x "$PREFIX/opt/rustup/bin/rustup" ] || as_user "$user" /bin/sh -c 'cd && ls .rustup/toolchains/*/bin/rustc' >/dev/null 2>&1 || out="$out"$'\n'"ยังไม่มี Rust"
         old=$(orca_old_shell "$user"); [ -z "$old" ] || out="$out"$'\n'"Orca remote ยังใช้ $old ต้องเริ่มใหม่ ดู orca/README.md"
+        ! ssh_blocked "$user" || out="$out"$'\n'"SSH เข้าไม่ได้ เพราะไม่อยู่ในรายชื่อของ Remote Login"
         in_group "$user" "$GROUP" || out="$out"$'\n'"ยังไม่อยู่ในกลุ่ม $GROUP จึงใช้โฟลเดอร์ร่วมไม่ได้"
         if [ -z "$out" ]; then ok "$user: โฟลเดอร์ร่วม, terminal, Rust และ dsh ครบ"
         else bad "$user: แก้ด้วย mac-setup.sh user $user"; echo "$out" | sed '/^$/d; s/^/        /'; fi

@@ -34,7 +34,7 @@
 
 ถ้าตั้งเครื่องด้วย [`mac-setup.sh machine`](../setup/README.md) แล้ว โฟลเดอร์ร่วมและการตั้งไม่ให้เครื่องหลับทำให้แล้ว เหลือเปิด Remote Login กับ `chmod 700 ~`
 
-เปิด **System Settings → General → Sharing → Remote Login** และเลือก *Only these users* เพื่อจำกัดคนที่ SSH ได้
+เปิด **System Settings → General → Sharing → Remote Login** และเลือก *All users* ให้ทุกบัญชี SSH ได้ ถ้าอยากจำกัด เลือก *Only these users* แล้วสคริปต์จะเพิ่มผู้ใช้ใหม่เข้ารายชื่อให้
 
 ```bash
 chmod 700 ~                                 # home ของผู้ดูแลก็ต้องปิด
