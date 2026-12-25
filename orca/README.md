@@ -135,11 +135,14 @@ orca pair --mobile --relay
 
 ### แบบ VPN
 
-Orca ที่เปิดผ่าน SSH ฟังแค่ `127.0.0.1` [`orca-mobile.sh`](orca-mobile.sh) จึงเปิด [proxy](files/orca-mobile-proxy.py) ให้แต่ละบัญชีบน IP ของ [WireGuard](../wireguard/README.md) ใช้พอร์ตเดียวกับ Remote ของบัญชีนั้น ซึ่งไม่ซ้ำกันอยู่แล้ว
+Orca ที่เปิดผ่าน SSH ฟังแค่ `127.0.0.1` [`orca-mobile.sh`](orca-mobile.sh) จึงเปิด [proxy](files/orca-mobile-proxy.py) ให้แต่ละบัญชีบน IP ของ [WireGuard](../wireguard/README.md)
 
 ```text
-มือถือ → WireGuard → VPN_IP:P → proxy → 127.0.0.1:P → ~/.orca
+มือถือ → WireGuard → VPN_IP:7601 → proxy → 127.0.0.1:P → ~/.orca
 ```
+
+- **7601** คือพอร์ตของมือถือ คงที่ แต่ละบัญชีได้ `7600 + UID − 500` เช่น UID 501 ได้ 7601 มือถือจำเลขนี้
+- **P** คือพอร์ตที่ Orca เลือกเองทุกครั้งที่ Remote เริ่ม ใครเริ่มก่อนได้ 6800 คนต่อไปได้ 6801 ถ้า Remote ของหลายบัญชีเริ่มใหม่พร้อมกัน เช่นหลัง reboot หรือ Orca อัปเดต เลขอาจสลับกัน proxy จึงอ่านเลขล่าสุดทุกครั้งที่มีการต่อเข้ามา อย่าใส่ P ตายตัวในสคริปต์หรือในมือถือ
 
 **ผู้ดูแล** รันจากโฟลเดอร์นี้ ดูก่อนได้ว่าจะทำอะไรด้วย `--dry-run`
 
@@ -147,6 +150,7 @@ Orca ที่เปิดผ่าน SSH ฟังแค่ `127.0.0.1` [`orca
 ./orca-mobile.sh --dry-run setup alice
 sudo ./orca-mobile.sh setup alice              # ครั้งแรกจะลงคำสั่ง orca-mobile ให้ทั้งเครื่อง
 sudo orca-mobile setup bob --ip 10.0.0.10      # ระบุ IP เองเมื่อมี VPN หลายตัว
+sudo orca-mobile setup carol --port 7650       # ระบุพอร์ตเองเมื่อพอร์ตเริ่มต้นไม่ว่าง หรือ UID เกิน 599
 sudo orca-mobile list
 ```
 
@@ -169,13 +173,22 @@ orca-mobile pair
 อัปเดตหรือถอน
 
 ```bash
-sudo ./orca-mobile.sh update                   # หลัง git pull เริ่ม proxy ใหม่ทุกบัญชี
+sudo ./orca-mobile.sh update                   # หลัง git pull เริ่ม proxy ใหม่ทุกบัญชี พอร์ตเดิม
 sudo orca-mobile remove alice                  # งานและการจับคู่ยังอยู่
 ```
 
 - proxy เปิดเองหลัง reboot แต่ Remote ไม่เปิดเอง ต้องต่อ SSH target จากคอมพิวเตอร์ก่อน มือถือจึงจะต่อได้
 - เปิดเทอร์มินัลใน Remote ค้างไว้สักอัน ไม่อย่างนั้น Remote จะหยุดเองเมื่อว่างครบ 15 นาที และมือถือปลุกมันไม่ได้
-- ถ้าพอร์ตของ Remote เปลี่ยน proxy จะตามให้เอง แต่มือถืออาจต้องจับคู่ใหม่
+- `setup` ซ้ำโดยไม่ใส่ `--port` จะใช้พอร์ตเดิม ถ้าเปลี่ยน IP หรือพอร์ต ต้องจับคู่มือถือใหม่
+- เครื่องที่ลงไว้ก่อน 2026-12-25 ยังย้ายพอร์ตตาม Remote ให้รัน `update` หนึ่งครั้ง จะใช้พอร์ตที่เปิดอยู่ตอนนั้นเป็นพอร์ตคงที่ต่อไป ถ้ามือถือจับคู่ไว้ด้วยเลขอื่น ให้ `setup` ซ้ำโดยใส่ `--port` เป็นเลขนั้น
+
+### เมื่อ Orca อัปเดต
+
+Remote เริ่มใหม่เมื่อเปลี่ยนรุ่น ซึ่งน่าจะเกิดตอนที่คอมพิวเตอร์ใช้แอปรุ่นใหม่กว่าต่อเข้ามา ทุกเครื่องที่ใช้บัญชี Mac เดียวกันจึงหลุดชั่วคราวพร้อมกัน
+
+- ต่อเฉพาะบัญชีของตัวเอง อย่าตั้ง SSH target ของบัญชีคนอื่นไว้ เพราะคอมพิวเตอร์เครื่องเดียวอาจทำให้ Remote ของหลายบัญชีเริ่มใหม่พร้อมกัน
+- ถ้ามือถือไม่กลับมาเอง ให้ปิดแล้วเปิดแอปก่อน แล้วดู `orca-mobile status` พอร์ตของมือถือต้องเท่าเดิม จึงไม่ต้องจับคู่ใหม่
+- ดูว่าเปลี่ยนรุ่นเมื่อไรด้วย `cat ~/.orca-remote/orcad-active.json` เวลาเป็น UTC
 
 ## 3. Orca Server แยกต่างหาก
 
@@ -189,7 +202,7 @@ sudo orca-mobile remove alice                  # งานและการจ�
 brew install --cask stablyai/orca/orca
 ```
 
-**ผู้ใช้** สร้างสคริปต์ เปลี่ยน IP และเลือกพอร์ตที่ไม่ซ้ำกับคนอื่น
+**ผู้ใช้** สร้างสคริปต์ เปลี่ยน IP และเลือกพอร์ตที่ไม่ซ้ำกับคนอื่น เว้น 7601–7699 ไว้ให้มือถือในข้อ 2
 
 ```bash
 mkdir -p ~/services ~/Library/Logs
@@ -227,8 +240,10 @@ orca pair revoke DEVICE_ID
 
 | อาการ | วิธีแก้ |
 |---|---|
-| `orca-mobile logs` ขึ้น `Waiting for VPN or SSH runtime` | Remote ยังไม่เปิด หรือหยุดเองเพราะว่างเกิน 15 นาที ให้ต่อ SSH target จากคอมพิวเตอร์ และเช็กว่า VPN เปิดอยู่ proxy จะลองใหม่ทุก 10 วินาที |
-| `orca-mobile logs` ขึ้น `Address already in use` | มีโปรแกรมอื่นใช้พอร์ตนั้นบน VPN IP ดูด้วย `sudo lsof -nP -iTCP:P -sTCP:LISTEN` |
+| มือถือเข้าไม่ได้หลัง Orca อัปเดตหรือ reboot | รัน `orca-mobile status` ถ้าบอกว่า Remote ยังไม่เปิด ให้ต่อ SSH target จากคอมพิวเตอร์ ถ้าบอกว่าเป็นรุ่นเก่า ให้ผู้ดูแลรัน `sudo ./orca-mobile.sh update` |
+| `orca-mobile logs` ขึ้น `No SSH runtime for this connection` | proxy ปกติ แต่ Remote ยังไม่เปิด หรือหยุดเองเพราะว่างเกิน 15 นาที ให้ต่อ SSH target จากคอมพิวเตอร์ |
+| `orca-mobile logs` ขึ้น `Waiting for` และ `can't assign requested address` | VPN ยังไม่เปิด หรือ IP เปลี่ยน proxy จะลองใหม่ทุก 10 วินาที ถ้า IP เปลี่ยนให้ `setup` ซ้ำ |
+| `orca-mobile logs` ขึ้น `Waiting for` และ `address already in use` | มีโปรแกรมอื่นใช้พอร์ตนั้นบน VPN IP ดูด้วย `sudo lsof -nP -iTCP:7601 -sTCP:LISTEN` |
 | มือถือไม่เห็นงาน | ดูว่าเลือกโฮสต์ถูก และ QR ออกจากบัญชีเดียวกับที่เปิดงาน |
 | เทอร์มินัลใน Orca ต่อเครื่องอื่นในวง LAN ไม่ได้ (`no route to host`) | [macOS 15 ขึ้นไปบล็อก](https://github.com/stablyai/orca/blob/v1.4.320/docs/site/content/docs/ssh.mdx#macos-hosts-local-network-access)หลัง SSH session แรกจบ ปิดเทอร์มินัลทั้งหมด แล้วกด **Restart Orca’s server…** ใน Settings → SSH |
 
@@ -236,4 +251,4 @@ orca pair revoke DEVICE_ID
 
 - อุปกรณ์ที่จับคู่แล้วใช้ terminal และไฟล์ของบัญชีนั้นได้ทั้งหมด อย่าจับคู่กับบัญชี admin ถ้าไม่จำเป็น และถอนทันทีเมื่อเครื่องหาย
 - QR และ link ใช้แทนรหัสผ่านได้ อย่าส่งต่อหรือวางใน log
-- แบบ VPN และข้อ 3 เปิดพอร์ตให้ทุกเครื่องในวง VPN ที่เข้าถึง Mac ได้ จำกัดได้ที่ WireGuard server อย่า bind ที่ `0.0.0.0`
+- แบบ VPN และข้อ 3 เปิดพอร์ตให้ทุกเครื่องในวง VPN ที่เข้าถึง Mac ได้ จำกัดได้ที่ WireGuard server พอร์ตของมือถือไม่เปลี่ยน จึงเขียนกฎ firewall ตามพอร์ตได้ อย่า bind ที่ `0.0.0.0`
