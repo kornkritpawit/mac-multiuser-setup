@@ -78,7 +78,7 @@ cd mac-multiuser-setup-main/setup
 |---|---|---|
 | **Remote Management** | **ปิด** | ไม่มี |
 | **Remote Login** (SSH) | เปิด, *Only these users* | `Administrators` ส่วนผู้ใช้ใหม่ `mac-user.sh add` เพิ่มให้เอง |
-| **Screen Sharing** | เปิด, *Only these users* | `Administrators` และเฉพาะคนที่ต้องใช้หน้าจอ คนที่ใช้แค่ SSH ไม่ต้องเพิ่ม |
+| **Screen Sharing** | เปิด, *All users* หรือ *Only these users* | ต้องรู้รหัสผ่านของบัญชีตัวเอง และได้หน้าจอของตัวเอง เลือก *Only these users* ถ้าไม่อยากให้ทุกคนเปิดหน้าจอค้างไว้กิน RAM |
 | ↳ Anyone may request permission to control screen | **ปิด** | |
 | ↳ VNC viewers may control screen with password | **ปิด** | |
 

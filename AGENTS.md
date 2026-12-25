@@ -154,7 +154,7 @@ who | grep console
 
 - ถ้าคำสั่งจะทำให้งานหรือไฟล์ของคนอื่นหาย เช่น sign out ตอนที่เขาเปิดงานค้างไว้ หรือลบ home และเจ้าของเครื่องยังไม่ได้พูดถึงผลนั้น ให้บอกผลแล้วถามหนึ่งครั้งก่อนทำ
 - แตะเฉพาะสิ่งที่สั่ง ไม่เปิดอ่านไฟล์ส่วนตัว ข้อความ หรือรหัสผ่านของผู้ใช้คนอื่น
-- อย่าเปิด Remote Management และอย่าตั้ง Remote Login หรือ Screen Sharing เป็น *All users* เพราะผู้ใช้อื่นอาจดูหรือคุมจอของ admin ได้
+- อย่าเปิด Remote Management และอย่าเปิด *VNC viewers may control screen with password* หรือ *Anyone may request permission to control screen* เพราะผู้ใช้อื่นอาจดูหรือคุมจอของ admin ได้ Screen Sharing ตั้งเป็น *All users* ได้ เพราะแต่ละคนได้หน้าจอของตัวเอง ส่วน Remote Login ให้ใช้ *Only these users*
 - อย่าเพิ่มใครเข้า Screen Sharing หรือให้รหัส RustDesk ถ้าเจ้าของเครื่องไม่ได้สั่ง RustDesk พาไปที่จอที่ใช้อยู่ ไม่ว่าของใคร
 - ก่อนแก้ Remote Login, Screen Sharing, VPN หรือเครือข่าย ตรวจว่าเจ้าของเครื่องยังมีทางเข้าอื่น
 - ทำเสร็จแล้วรายงานว่าแก้อะไร ของบัญชีไหน และย้อนกลับอย่างไร

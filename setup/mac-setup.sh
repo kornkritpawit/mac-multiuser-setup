@@ -354,7 +354,6 @@ remote_problems() {
     if ! listening 22; then echo "Remote Login ปิดอยู่ จึง SSH เข้าไม่ได้"
     elif ! limited com.apple.access_ssh; then echo "Remote Login เปิดให้ทุกบัญชี ให้เลือก Only these users"; fi
     if listening 5900; then
-        limited com.apple.access_screensharing || echo "Screen Sharing เปิดให้ทุกบัญชี ให้เลือก Only these users"
         ! switched_on ScreenSharingReqPermEnabled || echo "Screen Sharing: ปิด Anyone may request permission to control screen"
         ! switched_on VNCLegacyConnectionsEnabled || echo "Screen Sharing: ปิด VNC viewers may control screen with password"
     fi
@@ -427,7 +426,7 @@ cmd_check() {
     if [[ $(ls -lde "$SHARE" 2>/dev/null) == *"group:$GROUP allow"*"file_inherit,directory_inherit"* ]]; then ok "โฟลเดอร์ร่วม $SHARE พร้อมใช้"
     else bad "โฟลเดอร์ร่วม $SHARE ยังไม่มีหรือสิทธิ์ไม่ครบ แก้ด้วย sudo share-user/mac-user.sh init"; fi
     line=$(remote_problems)
-    if [ -z "$line" ]; then ok "Remote Login และ Screen Sharing จำกัดคนเข้าแล้ว และปิด Remote Management"
+    if [ -z "$line" ]; then ok "Remote Login จำกัดคนเข้าแล้ว และไม่มีทางดูจอของคนอื่นโดยไม่ได้รับอนุญาต"
     else bad "การเข้าจากระยะไกลยังตั้งไม่ครบ ดู setup/README.md ข้อ 2"; echo "$line" | sed 's/^/        /'; fi
     if rd_service; then ok "RustDesk service ลงแล้ว"; else bad "RustDesk service ยังไม่ได้ลง"; fi
     case $(rd_permissions) in

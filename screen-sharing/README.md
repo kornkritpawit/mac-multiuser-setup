@@ -21,7 +21,7 @@
 
 1. ปิด **Remote Management**
 2. เปิด **Screen Sharing** แล้วกด ⓘ
-3. **Allow access for** เลือก **Only these users** แล้วใส่ `Administrators` และ `alice`
+3. **Allow access for** เลือก **All users** ถ้าให้ทุกบัญชีใช้หน้าจอของตัวเองได้ หรือ **Only these users** แล้วใส่ `Administrators` และ `alice` ถ้าอยากจำกัด ทั้งสองแบบต้องรู้รหัสผ่านของบัญชีนั้น
 4. ปิด **Anyone may request permission to control screen**
 5. ปิด **VNC viewers may control screen with password** ถ้ามี
 
@@ -33,7 +33,7 @@ sudo passwd alice
 
 ถ้า Remote Login รับรหัสผ่าน `alice` จะเข้า SSH ด้วยรหัสนี้ได้ด้วย ให้ตั้งรหัสที่ยาวและไม่ซ้ำกับชื่อ
 
-เพิ่มคนอื่นทีหลังได้จากหน้าเดิม หรือใช้คำสั่ง
+ถ้าเลือก *Only these users* เพิ่มคนอื่นทีหลังได้จากหน้าเดิม หรือใช้คำสั่ง
 
 ```bash
 sudo dseditgroup -o edit -a alice -t user com.apple.access_screensharing
