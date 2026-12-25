@@ -64,6 +64,20 @@ perl -MPOSIX -e 'fork && exit; setsid; sleep 60; exec "/usr/bin/pkill", "-u", $<
 
 จากนั้นต่อ SSH target ใหม่ เปิด terminal แล้วรัน `echo $BASH_VERSION` ต้องขึ้นต้นด้วย 5 แชตเดิมเปิดต่อได้
 
+### agent ที่ Orca เปิดค้าง ไม่ขึ้นอะไร
+
+ถ้าหน้าต่างขึ้น prompt แล้วแต่ Claude หรือ Antigravity ไม่เริ่ม มักเป็นเพราะ `~/.bashrc` โหลด ble.sh ใน Orca ตรวจด้วย `echo $BLE_VERSION` ใน terminal ของ Orca ต้องว่าง ถ้าไม่ว่าง ให้รัน `mac-setup.sh user` ของบัญชีนั้นด้วยรุ่นล่าสุด หรือปิดไว้ก่อนแล้วเปิด terminal ใหม่
+
+```bash
+mv ~/.local/share/blesh ~/.local/share/blesh.off
+```
+
+ลองว่า Orca สั่งงานได้ ต้องเห็น `READY-42`
+
+```text
+orca terminal create --title test --command 'echo READY-$((40+2))' --focus
+```
+
 ### เปิดแอปบน Mac เครื่องนี้ให้เห็นงานเดียวกับ Remote
 
 งานที่เปิดแบบ **Local** ในแอปอยู่ที่ `~/Library/Application Support/orca` และหยุดเมื่อ log out จาก Mac ส่วนงานของ Remote อยู่ที่ `~/.orca` ไม่พบวิธี sync สองที่นี้ และอย่าคัดลอกหรือ symlink ให้ใช้โฟลเดอร์เดียวกัน

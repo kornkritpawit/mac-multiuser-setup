@@ -91,6 +91,7 @@ oh-my-posh print primary --config ~/.config/oh-my-posh/paradox.omp.json --shell 
 
 - **ไอคอนเป็นสี่เหลี่ยม**: terminal ยังไม่ได้เลือก Nerd Font ดูข้อ 3
 - **แก้ธีมแล้วไม่เปลี่ยน**: เปิด shell ใหม่ หรือใช้ `oh-my-posh enable reload`
+- **ใน Orca ไม่มีตัวเดาคำสั่ง**: ตั้งใจปิด ble.sh ไว้ เพราะทำให้ Orca ไม่รู้ว่า shell พร้อม แล้ว Claude, Antigravity และ agent อื่นที่ Orca เปิดจะค้าง
 - **พิมพ์แล้วหน่วง**: ลบ `~/.local/share/blesh` แล้วเปิด shell ใหม่ จะเหลือ bash ปกติ
 - **กลับไปใช้ zsh**: `chsh -s /bin/zsh` ใช้ได้เสมอ และใช้กู้ได้ถ้า bash ของ Homebrew เสีย ผู้ดูแลทำแทนได้ด้วย `sudo dscl . -create /Users/alice UserShell /bin/zsh`
 - อย่าถอน `bash` ออกจาก Homebrew ถ้ายังมีบัญชีใช้อยู่ บัญชีนั้นจะ login ไม่ได้

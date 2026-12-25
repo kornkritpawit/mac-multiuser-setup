@@ -2,7 +2,8 @@
 # >>> mac-multiuser-setup terminal
 if [[ $- == *i* ]]; then
     # ble.sh ต้องโหลดก่อนตัวอื่น แล้ว attach ท้ายสุด
-    if [[ -r ~/.local/share/blesh/ble.sh ]]; then source ~/.local/share/blesh/ble.sh --noattach; fi
+    # ไม่ใช้ใน Orca เพราะทำให้ Orca ไม่รู้ว่า shell พร้อม แล้ว Claude และ agent อื่นที่มันเปิดจะค้าง
+    if [[ -z ${ORCA_PANE_KEY-}${ORCA_TERMINAL_HANDLE-} && -r ~/.local/share/blesh/ble.sh ]]; then source ~/.local/share/blesh/ble.sh --noattach; fi
 
     HISTSIZE=10000 HISTFILESIZE=20000 HISTCONTROL=ignoreboth
     shopt -s histappend checkwinsize

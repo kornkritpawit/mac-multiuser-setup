@@ -220,6 +220,11 @@ if [ -x "$prefix/bin/oh-my-posh" ]; then
 else
     echo "    ยังไม่มี Oh My Posh ข้าม prompt"
 fi
+# บัญชีที่ตั้งก่อน 2026-12-25 โหลด ble.sh ใน Orca ด้วย ทำให้ agent ที่ Orca เปิดค้าง
+if grep -qF 'if [[ -r ~/.local/share/blesh/ble.sh ]]' .bashrc 2>/dev/null; then
+    sed -i '' 's#if \[\[ -r ~/.local/share/blesh/ble.sh \]\]#if [[ -z ${ORCA_PANE_KEY-}${ORCA_TERMINAL_HANDLE-} \&\& -r ~/.local/share/blesh/ble.sh ]]#' .bashrc
+    echo "    แก้ ~/.bashrc ไม่ให้โหลด ble.sh ใน Orca"
+fi
 add .bash_profile 'bashrc' "$stage/bash_profile" "เรียก ~/.bashrc"
 if [ -r .local/share/blesh/ble.sh ]; then echo "    มี ble.sh อยู่แล้ว"
 elif ! command -v gmake gawk >/dev/null; then echo "    ยังไม่มี make หรือ gawk จาก Homebrew ข้าม ble.sh"
