@@ -1,13 +1,15 @@
 #!/bin/bash
 # ตั้ง Mac เครื่องใหม่ให้เหมือนเครื่องนี้ และตั้ง terminal ให้ผู้ใช้ใหม่ (ใช้ได้กับ bash 3.2 ที่ติดมากับ macOS)
 #
-#   mac-setup.sh machine         ลง Homebrew, แอป และฟอนต์ ตั้งเครื่องไม่ให้หลับ ตั้ง RustDesk แล้วทำ user ให้บัญชีเรา
+#   mac-setup.sh screen          ช่วงแรก ลงแอปและทุกอย่างที่ต้องมีคนกดที่หน้าจอ รันซ้ำจนไม่เหลืออะไรให้กด
+#   mac-setup.sh machine         ทำ screen แล้วลงส่วนที่เหลือซึ่งใช้เวลานาน จบด้วย user ของบัญชีเรา ไม่ต้องมีคนอยู่
 #   mac-setup.sh user USER       ให้ USER ใช้โฟลเดอร์ร่วม ตั้ง bash, prompt และฟอนต์ terminal แล้วลง Rust กับ dsh
 #   mac-setup.sh save-rustdesk   เก็บค่าเซิร์ฟเวอร์ RustDesk ของเครื่องนี้ลง rustdesk.conf ไว้ใช้กับเครื่องใหม่
 #   mac-setup.sh check           ดูว่าขาดอะไร ทั้งเครื่องและทุกบัญชี (อ่านอย่างเดียว)
 #
 # รันซ้ำได้ ใช้บัญชี admin ที่ sudo ไม่ถามรหัสผ่าน และไม่ต้องใส่ sudo ข้างหน้า
 # ใส่ --dry-run ไว้หน้าคำสั่ง เพื่อดูว่าจะทำอะไรโดยไม่แก้เครื่อง
+# ใส่ --background ไว้หน้าคำสั่ง ให้ทำต่อแม้ SSH หรือ Orca หลุด ดูผลใน ~/mac-setup.log
 set -euo pipefail
 export LC_ALL=C PATH=/usr/bin:/bin:/usr/sbin:/sbin HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ENV_HINTS=1
 
@@ -92,15 +94,16 @@ missing_manual() {
     done < "$HERE/Brewfile"
 }
 
+# ใส่ cask เพื่อลงเฉพาะแอปและโปรแกรมที่ macOS อาจถามที่หน้าจอ
 setup_brew() {
     if [ ! -x "$PREFIX/bin/brew" ]; then
         info "ลง Homebrew"
         if [ "$DRY" = yes ]; then echo "+ ตัวติดตั้งจาก https://brew.sh"
         else NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; fi
     fi
-    local lines line; lines=$(missing_lines)
+    local lines; lines=$(missing_lines | grep "^${1:-}" || true)
     if [ -z "$lines" ]; then
-        info "แอปและเครื่องมือใน Brewfile ครบแล้ว"
+        if [ -n "${1:-}" ]; then info "แอปใน Brewfile ครบแล้ว"; else info "แอปและเครื่องมือใน Brewfile ครบแล้ว"; fi
     else
         info "จะลง $(echo "$lines" | wc -l | tr -d ' ') รายการ"
         echo "$lines" | sed 's/^/    /'
@@ -110,7 +113,6 @@ setup_brew() {
             brew_run bundle install --no-upgrade --file "$STAGE/Brewfile" || todo "มีบางตัวลงไม่สำเร็จ ดูข้อความข้างบน แล้วรัน machine ใหม่"
         fi
     fi
-    while IFS= read -r line; do [ -z "$line" ] || todo "ลงเอง: $line"; done <<< "$(missing_manual)"
 }
 
 # macOS กักโปรแกรมที่ brew เพิ่งโหลดไว้จนกว่าจะมีคนกด Open ที่หน้าจอ ถ้าเรียกผ่าน SSH หรือ Orca จะค้างเงียบๆ
@@ -175,7 +177,7 @@ setup_rustdesk() {
     local line key value
     [ -x "$RD" ] || { todo "ยังไม่มี RustDesk"; return 0; }
     if ! rd_service; then
-        todo "RustDesk: เปิดแอปแล้วกดติดตั้ง service จากนั้นรัน machine ใหม่"
+        todo "RustDesk: เปิดแอปแล้วกดติดตั้ง service"
     elif [ ! -f "$RD_CONF" ]; then
         info "RustDesk: ไม่มี rustdesk.conf จึงไม่เปลี่ยนค่าเซิร์ฟเวอร์"
     else
@@ -219,10 +221,10 @@ cmd_user() {
     if [ "$DRY" = yes ]; then echo "+ สร้าง $SHARE ถ้ายังไม่มี เพิ่ม $user เข้ากลุ่ม $GROUP ตั้ง bash, prompt และฟอนต์ terminal แล้วลง Rust กับ dsh"; return 0; fi
     stage
     user_shared "$user" || failed="$failed โฟลเดอร์ร่วม"
-    user_shell "$user" || failed="$failed shell"
     user_font "$user"  || failed="$failed ฟอนต์"
     user_rust "$user"  || failed="$failed Rust"
     user_dsh "$user"   || failed="$failed dsh"
+    user_shell "$user" || failed="$failed shell"     # ท้ายสุด เพราะ Orca ที่เปิดอยู่จะใช้ shell ไม่ตรงกันจนกว่าจะเริ่มใหม่
     [ -z "$failed" ] || { echo "$user: ยังไม่สำเร็จ:$failed" >&2; return 1; }
 }
 
@@ -360,22 +362,52 @@ remote_problems() {
 
 # ---------- ทั้งเครื่อง ----------
 
-cmd_machine() {
+# ทุกอย่างที่ต้องมีคนกดที่หน้าจออยู่ในนี้ เพื่อให้ทำจบตั้งแต่ตอนที่ยังมีคนอยู่
+screen_todo() {
+    local line c
+    release_held
+    for c in claude agy copilot; do
+        [ "$DRY" = yes ] || [ ! -x "$PREFIX/bin/$c" ] || runs_ok "$PREFIX/bin/$c" || todo "$c ยังเปิดไม่ได้ ดูว่ามีหน้าต่างถามที่หน้าจอไหม แล้วกด Open"
+    done
+    setup_rustdesk
+    while IFS= read -r line; do [ -z "$line" ] || todo "Sharing: $line"; done <<< "$(remote_problems)"
+}
+
+screen_steps() {
     [ "$(id -u)" -ne 0 ] || die "ไม่ต้องใส่ sudo ข้างหน้า Homebrew ไม่ยอมให้ root ลง"
     dseditgroup -o checkmember -m "$ME" admin >/dev/null || die "$ME ไม่ใช่ admin"
     need_sudo
+    info "ไม่ให้เครื่องหลับ และเปิดเองหลังไฟดับ"
+    run sudo -n pmset -a sleep 0 autorestart 1
+    setup_brew cask
+    screen_todo
+}
+
+show_manual() {
+    local line; line=$(missing_manual)
+    [ -z "$line" ] || { echo "ถ้าจะใช้ ให้ลงเอง"; echo "$line" | sed 's/^/  - /'; }
+}
+
+cmd_screen() {
+    screen_steps
+    echo; show_manual
+    if [ -n "$TODO" ]; then
+        echo "ต้องกดที่หน้าจอตอนนี้ แล้วรัน screen อีกครั้ง"; printf '%s' "$TODO"; return 3
+    fi
+    info "ไม่เหลืออะไรที่ต้องกดแล้ว รัน machine ต่อได้โดยไม่ต้องมีคนอยู่"
+}
+
+cmd_machine() {
+    screen_steps
+    if [ -n "$TODO" ]; then echo; echo "ยังมีงานที่ต้องกดที่หน้าจอ ทำระหว่างที่รอได้เลย"; printf '%s' "$TODO"; echo; fi
+    TODO=""
     setup_brew
-    release_held
     setup_vnstat
     info "ฟอนต์"
     run "$REPO/font/mac-font.sh" install
-    info "ไม่ให้เครื่องหลับ และเปิดเองหลังไฟดับ"
-    run sudo -n pmset -a sleep 0 autorestart 1
-    setup_rustdesk
-    local line
-    while IFS= read -r line; do [ -z "$line" ] || todo "Sharing: $line"; done <<< "$(remote_problems)"
     cmd_user "$ME" || todo "บัญชี $ME ยังตั้งไม่ครบ ดูข้อความข้างบน แล้วรัน machine ใหม่"
-    echo
+    screen_todo          # ตรวจซ้ำ เพราะระหว่างนั้นอาจมีคนกดไปแล้ว
+    echo; show_manual
     if [ -n "$TODO" ]; then echo "ยังต้องทำเอง"; printf '%s' "$TODO"; else info "ครบแล้ว"; fi
 }
 
@@ -389,7 +421,7 @@ cmd_check() {
     if [ -z "$line" ]; then ok "แอปและเครื่องมือครบตาม Brewfile"; else bad "ยังไม่ได้ลง"; echo "$line" | sed 's/^/        /'; fi
     line=$(flagged_programs | while IFS= read -r user; do [ -d "$user" ] || runs_ok "$user" || echo "$user"; done)
     if [ -z "$line" ]; then ok "ไม่มีคำสั่งที่ macOS กักไว้"
-    else bad "macOS กักไว้ เรียกผ่าน SSH หรือ Orca แล้วจะค้าง รัน machine หรือเปิดที่หน้าจอแล้วกด Open"; echo "$line" | sed 's/^/        /'; fi
+    else bad "macOS กักไว้ เรียกผ่าน SSH หรือ Orca แล้วจะค้าง รัน screen หรือเปิดที่หน้าจอแล้วกด Open"; echo "$line" | sed 's/^/        /'; fi
     if [ -f "$FONT_FILE" ]; then ok "ฟอนต์อยู่ใน /Library/Fonts"; else bad "ยังไม่มีฟอนต์ใน /Library/Fonts"; fi
     if [ "$(pmset -g custom | awk '$1 == "sleep" {print $2}' | sort -u)" = 0 ]; then ok "เครื่องไม่หลับเอง"; else bad "เครื่องยังหลับเองได้"; fi
     if [[ $(ls -lde "$SHARE" 2>/dev/null) == *"group:$GROUP allow"*"file_inherit,directory_inherit"* ]]; then ok "โฟลเดอร์ร่วม $SHARE พร้อมใช้"
@@ -418,11 +450,16 @@ cmd_check() {
     [ "$problems" -eq 0 ] || { echo; echo "พบ $problems เรื่องที่ควรแก้"; return 1; }
 }
 
-usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; }
 
+if [ "${1:-}" = --background ]; then
+    shift; perl -MPOSIX -e 'fork && exit; setsid; exec @ARGV' "$HERE/${0##*/}" "$@" >"$HOME/mac-setup.log" 2>&1 </dev/null
+    echo "ทำต่อเบื้องหลังแล้ว ดูผล: tail -f ~/mac-setup.log"; exit 0
+fi
 if [ "${1:-}" = --dry-run ]; then DRY=yes; shift; fi
 cmd=${1:-help}; [ $# -eq 0 ] || shift
 case $cmd in
+    screen)        cmd_screen ;;
     machine)       cmd_machine ;;
     user)          cmd_user "$@" ;;
     save-rustdesk) cmd_save_rustdesk ;;

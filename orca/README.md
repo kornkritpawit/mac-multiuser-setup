@@ -74,7 +74,7 @@ perl -e 'alarm 10; exec @ARGV' /opt/homebrew/bin/claude --version
 
 | ผล | สาเหตุ | แก้ |
 |---|---|---|
-| เงียบแล้วขึ้น `Alarm clock` | macOS กักโปรแกรมที่เพิ่งลงไว้ รอให้กด **Open** ที่หน้าจอ | รัน `./setup/mac-setup.sh machine` หรือกด Open ที่หน้าจอ |
+| เงียบแล้วขึ้น `Alarm clock` | macOS กักโปรแกรมที่เพิ่งลงไว้ รอให้กด **Open** ที่หน้าจอ | รัน `./setup/mac-setup.sh screen` หรือกด Open ที่หน้าจอ |
 | ขึ้นเลขรุ่น แต่ใน Orca ยังค้างที่ prompt | `~/.bashrc` โหลด ble.sh ใน Orca ทำให้ Orca ไม่รู้ว่า shell พร้อม | รัน `./setup/mac-setup.sh user` ของบัญชีนั้นด้วยรุ่นล่าสุด |
 
 ลองหลังแก้ ต้องเห็น `READY-42`
